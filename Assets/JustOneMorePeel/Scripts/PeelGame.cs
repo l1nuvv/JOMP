@@ -22,6 +22,8 @@ namespace JustOneMorePeel
         [SerializeField] private bool archiveIssueSlice;
         [SerializeField] private PeelPosterStack archiveIssueAddress;
         [SerializeField] private PeelPosterStack[] fixedNoticeStacks;
+        [SerializeField] private Collider routeNoticeCabinet;
+        [SerializeField] private TextMesh routeNoticeCabinetSign;
         [SerializeField] private TextMesh archiveIssueShelfLabel;
         [SerializeField] private PeelWorkbench paperDropOff;
         public int money, removed, total, toolLevel;
@@ -81,6 +83,7 @@ namespace JustOneMorePeel
         PeelBasementLight basementLight;
         PeelPavilion pavilion;
         PeelPavilionHub hub;
+        PeelNoticeCabinet noticeCabinet;
         PeelWorkbench shopWorkbench;
         PeelScreen settingsReturn=PeelScreen.Intro, restartReturn;
         float originalRotationSpeed=1;
@@ -151,6 +154,8 @@ namespace JustOneMorePeel
             Scraps.Initialize(view,player);
             Outline=new GameObject("Target poster outline").AddComponent<PeelPosterOutline>();
             hub=GetComponent<PeelPavilionHub>();
+            noticeCabinet=hub ? hub.CreateCabinet() : routeNoticeCabinet
+                ? new PeelNoticeCabinet(routeNoticeCabinet,routeNoticeCabinetSign,true) : null;
             stacks.AddRange(FindObjectsByType<PeelPosterStack>());
             PeelNoticeLayout.Generate(Settings,stacks,archiveIssueAddress,fixedNoticeStacks);
             foreach(var stack in stacks)
@@ -167,7 +172,7 @@ namespace JustOneMorePeel
             if(routePrototype)gameObject.AddComponent<DoorPaperBatch>().Initialize(routePrototype.DoorPosters);
             basementLight=GetComponent<PeelBasementLight>();
             pavilion=GetComponent<PeelPavilion>();
-            if(hub)hub.InitializeCollection(Settings,stacks);
+            noticeCabinet?.Restore(Settings,stacks);
             total=TotalPosters*4;removed=0;ClearedPosters=0;
             string saveScene=hub ? PeelWorldSave.PavilionHubScene : pavilion ? PeelWorldSave.PavilionScene :
                 archiveIssueSlice ? PeelWorldSave.ArchiveIssueScene :
@@ -177,7 +182,7 @@ namespace JustOneMorePeel
                 paperSave=new PeelSaveCoordinator(this,()=>WorldSavePath(true),PeelWorldSave.PaperCollectionScene,stacks,TotalPosters,Settings,null,null);
             interaction.Initialize(audio,wallVisibility,posterField,Outline,Scraps,screenController.SetLookFrozen,
                 detached=>PaperDetached?.Invoke(detached));
-            ui=new PeelGameUI(this,interaction,save,paperSave,routePrototype,areaExperiment,basementLight,view,pavilion,hub);
+            ui=new PeelGameUI(this,interaction,save,paperSave,routePrototype,areaExperiment,basementLight,view,pavilion,hub,noticeCabinet);
             progression=new PeelProgressionController(SteamPrice,Release,SavePurchase,NotifyProgression,ui.ShowPayout
 #if UNITY_EDITOR
                 ,LogRoutePlaytest
@@ -200,6 +205,7 @@ namespace JustOneMorePeel
                 if(paperDropOff)paperDropOff.RefreshPaperDropOffLabel(Settings);
                 if(pavilion)pavilion.ApplyLanguage(Settings.Language);
                 if(hub)hub.ApplyLanguage(Settings);
+                noticeCabinet?.ApplyLanguage(Settings);
                 Settings.ApplyWorldText();appliedLanguage=Settings.Language;appliedSettings=true;
             }
         }
@@ -454,7 +460,7 @@ namespace JustOneMorePeel
         {
             money=data.money;toolLevel=data.toolLevel;activeTool=data.activeTool;steamUnlocked=data.steamUnlocked;steamExpanded=data.steamExpanded;
             removed=savedRemoved;ClearedPosters=savedCleared;ElapsedPlayTime=data.elapsed;
-            if(hub)hub.InitializeCollection(Settings,stacks);
+            noticeCabinet?.Restore(Settings,stacks);
             if(PaperCollectionActive)
             {
                 progression.RestorePaper(data.paper);
@@ -496,7 +502,7 @@ namespace JustOneMorePeel
         }
         public bool CanUseWorkbench() => WorkbenchInReach()!=null;
         public bool CanDeliverPaper() => IsDropOff(WorkbenchInReach());
-        public bool CanReadHubCabinet() => hub && hub.CanReadCabinet(view);
+        public bool CanReadHubCabinet() => noticeCabinet?.CanRead(view)==true;
         bool IsDropOff(PeelWorkbench workbench) => workbench &&
             (workbench==paperDropOff || (hub && workbench==hub.LocalDropOff));
         PeelPaperSave CapturePaper() => progression.CapturePaper(paperCollectionTrial ? trialScraperOwned : toolLevel>0);
@@ -563,7 +569,7 @@ namespace JustOneMorePeel
         public void PosterCleared(PeelPosterStack stack)
         {
             ClearedPosters++;
-            if(hub && hub.Collection.RecordClearedSheet(stack,stack.ClearedPosters-1) is { } discovery)
+            if(noticeCabinet?.Collection.RecordClearedSheet(stack,stack.ClearedPosters-1) is { } discovery)
                 ui.ShowCabinetDiscovery(discovery,stack.transform.position);
             PosterWasCleared?.Invoke(stack);
         }

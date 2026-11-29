@@ -59,6 +59,7 @@ namespace JustOneMorePeel
         readonly PeelBasementLight basementLight;
         readonly PeelPavilion pavilion;
         readonly PeelPavilionHub hub;
+        readonly PeelNoticeCabinet noticeCabinet;
         readonly Camera view;
         bool focusMenu=true;
         int menuSelection;
@@ -121,11 +122,11 @@ namespace JustOneMorePeel
 
         internal PeelGameUI(IPeelGameUIState session,PeelInteractionController interaction,PeelSaveCoordinator save,
             PeelSaveCoordinator paperSave,PeelRoutePrototype route,PeelAreaExperiment area,PeelBasementLight light,Camera view,
-            PeelPavilion pavilion,PeelPavilionHub hub)
+            PeelPavilion pavilion,PeelPavilionHub hub,PeelNoticeCabinet noticeCabinet)
         {
             this.session=session;this.interaction=interaction;shiftSave=save;this.paperSave=paperSave;
             routePrototype=route;areaExperiment=area;basementLight=light;
-            this.view=view;this.pavilion=pavilion;this.hub=hub;
+            this.view=view;this.pavilion=pavilion;this.hub=hub;this.noticeCabinet=noticeCabinet;
         }
 
         internal void ResetMenu(int selection=0)
@@ -855,7 +856,7 @@ namespace JustOneMorePeel
             cabinetFoundCount=cabinetSearchBays=0;
             cabinetCard=-1;
             cabinetScroll=Vector2.zero;
-            foreach(var card in hub.Collection.Cards)
+            foreach(var card in noticeCabinet.Collection.Cards)
             {
                 if(card.AvailableBays==0 || card.Rare!=(category==1))continue;
                 cabinetCards.Add(card);
@@ -955,6 +956,16 @@ namespace JustOneMorePeel
             return list;
         }
 
+        string CabinetPlaces(int mask,bool ru)
+        {
+            if(!noticeCabinet.RouteAreas)return (ru ? "пролёты " : "bays ")+CabinetBayList(mask);
+            string places="";
+            if((mask&1)!=0)places=ru ? "двор" : "courtyard";
+            if((mask&2)!=0)places+=(places.Length>0 ? ", " : "")+(ru ? "подвал" : "basement");
+            if((mask&4)!=0)places+=(places.Length>0 ? ", " : "")+(ru ? "архив" : "archive");
+            return places;
+        }
+
         static string CabinetSeriesName(int series,bool ru) => series==0
             ? (ru ? "Двор и соседи" : "Courtyard life")
             : (ru ? "Свободный вечер" : "Free evenings");
@@ -972,7 +983,7 @@ namespace JustOneMorePeel
             var panel=new Rect((width-1216f)*.5f,(height-656f)*.5f,1216f,656f);
             Panel(panel);
             float x=panel.x+26, y=panel.y+19;
-            GUI.Label(new Rect(x,y,680,46),PeelPavilionHub.CabinetTitle(ru),title);
+            GUI.Label(new Rect(x,y,680,46),PeelNoticeCabinet.Title(ru),title);
             if(MenuButton(new Rect(x,y+57,154,34),ru ? "Обычные" : "Common",0,primary:cabinetCategory==0))
                 ActivateCabinetOption(0);
             if(MenuButton(new Rect(x+164,y+57,154,34),ru ? "Редкие" : "Rare",1,primary:cabinetCategory==1))
@@ -1007,7 +1018,9 @@ namespace JustOneMorePeel
             if(cabinetCard>=cabinetFoundCount)
             {
                 GUI.Label(new Rect(detail.x+18,detail.y+30,detail.width-36,60),
-                    ru ? "Объявление пока во дворе" : "Still out in the courtyard",collectionTitle);
+                    noticeCabinet.RouteAreas
+                        ? (ru ? "Оттиск ещё не найден" : "Print still undiscovered")
+                        : (ru ? "Объявление пока во дворе" : "Still out in the courtyard"),collectionTitle);
                 GUI.Label(new Rect(detail.x+18,detail.y+104,detail.width-36,100),
                     ru ? "Снимите этот лист целиком, чтобы добавить его оттиск в шкаф."
                        : "Peel the whole notice to add its print to the cabinet.",text);
@@ -1019,7 +1032,7 @@ namespace JustOneMorePeel
 
             if(cabinetSearchBays!=0)
                 GUI.Label(new Rect(x+187,panel.yMax-50,440,32),
-                    (ru ? "Где искать · пролёты " : "Where to look · bays ")+CabinetBayList(cabinetSearchBays),small);
+                    (ru ? "Где искать · " : "Where to look · ")+CabinetPlaces(cabinetSearchBays,ru),small);
             int back=cabinetCards.Count+CabinetCategoryCount;
             if(MenuButton(new Rect(x,panel.yMax-54,164,36),T(PeelText.Back),back,primary:true))
                 ActivateCabinetOption(back);
@@ -1052,7 +1065,7 @@ namespace JustOneMorePeel
             GUI.Label(new Rect(x,rect.y+33,width,62),card.Title(ru),collectionTitle);
             DrawCabinetPrint(new Rect(x,rect.y+102,width,296),card.Design);
             GUI.Label(new Rect(x,rect.y+410,width,23),
-                (ru ? "Найдено · пролёты " : "Found in · bays ")+CabinetBayList(card.FoundBays),small);
+                (ru ? "Найдено · " : "Found in · ")+CabinetPlaces(card.FoundBays,ru),small);
             GUI.Label(new Rect(x,rect.y+437,width,70),card.Note(ru),text);
         }
 

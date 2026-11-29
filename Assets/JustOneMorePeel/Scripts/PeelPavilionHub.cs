@@ -16,7 +16,6 @@ namespace JustOneMorePeel
         static readonly Dictionary<string, int> LowerPrints = BuildLowerPrints();
 
         internal PeelWorkbench LocalDropOff => localDropOff;
-        internal PeelNoticeCollection Collection { get; private set; }
 
         static Dictionary<string, int> BuildLowerPrints()
         {
@@ -39,24 +38,13 @@ namespace JustOneMorePeel
                 ? new[] { stack.AuthoredDesignAt(0, paperCount), design }
                 : null;
 
-        internal void InitializeCollection(PeelSettings settings, IReadOnlyList<PeelPosterStack> stacks)
-        {
-            Collection = new PeelNoticeCollection(settings, stacks);
-            Collection.Restore(stacks);
-        }
-
-        internal bool CanReadCabinet(Camera view) =>
-            Physics.Raycast(view.transform.position, view.transform.forward, out var hit, 2.2f) &&
-            hit.collider == cabinet;
-
-        internal static string CabinetTitle(bool ru) => ru ? "Объявления нашего двора" : "Our courtyard notices";
+        internal PeelNoticeCabinet CreateCabinet() => new PeelNoticeCabinet(cabinet, cabinetSign, false);
 
         internal void ApplyLanguage(PeelSettings settings)
         {
             bool ru = settings.Language == PeelLanguage.Russian;
             entranceSign.text = ru ? "ПРИЁМНАЯ" : "RECEPTION";
             shopSign.text = ru ? "ИНСТРУМЕНТЫ" : "TOOLS";
-            cabinetSign.text = ru ? "Объявления\nнашего двора" : "Our courtyard\nnotices";
             localDropOff.RefreshPaperDropOffLabel(settings, ru ? "СДАЧА" : "DROP-OFF");
         }
     }

@@ -60,9 +60,11 @@ namespace JustOneMorePeel
 
         readonly Card[] cardsByDesign;
         readonly List<Card> cards = new();
+        readonly bool routeAreas;
 
-        internal PeelNoticeCollection(PeelSettings settings, IReadOnlyList<PeelPosterStack> stacks)
+        internal PeelNoticeCollection(PeelSettings settings, IReadOnlyList<PeelPosterStack> stacks, bool routeAreas)
         {
+            this.routeAreas = routeAreas;
             cardsByDesign = new Card[settings.PaperCount];
             var keys = new string[cardsByDesign.Length];
             for (int i = 0; i < keys.Length; i++) keys[i] = settings.PaperVariantId(i);
@@ -81,7 +83,7 @@ namespace JustOneMorePeel
 
             foreach (var stack in stacks)
             {
-                int bay = BayMask(stack.PersistentId);
+                int bay = AreaMask(stack.PersistentId);
                 for (int layer = 0; layer < stack.PosterCount; layer++)
                 {
                     var card = cardsByDesign[stack.DesignAt(layer)];
@@ -93,7 +95,7 @@ namespace JustOneMorePeel
         internal Card RecordClearedSheet(PeelPosterStack stack, int layer)
         {
             var card = cardsByDesign[stack.DesignAt(layer)];
-            int bay = BayMask(stack.PersistentId);
+            int bay = AreaMask(stack.PersistentId);
             if (card == null || bay == 0) return null;
             bool first = card.FoundBays == 0;
             card.FoundBays |= bay;
@@ -123,10 +125,18 @@ namespace JustOneMorePeel
 
         internal IReadOnlyList<Card> Cards => cards;
 
-        static int BayMask(string id)
+        int AreaMask(string id)
         {
+            if (string.IsNullOrEmpty(id)) return 0;
+            if (routeAreas)
+            {
+                if (id.StartsWith("main.yard.", StringComparison.Ordinal)) return 1;
+                if (id.StartsWith("main.basement.", StringComparison.Ordinal)) return 2;
+                if (id.StartsWith("archive.", StringComparison.Ordinal)) return 4;
+                return 0;
+            }
             const string prefix = "pavilion.bay";
-            if (id == null || id.Length <= prefix.Length || !id.StartsWith(prefix, StringComparison.Ordinal)) return 0;
+            if (id.Length <= prefix.Length || !id.StartsWith(prefix, StringComparison.Ordinal)) return 0;
             int bay = id[prefix.Length] - '1';
             return bay >= 0 && bay < 4 ? 1 << bay : 0;
         }
