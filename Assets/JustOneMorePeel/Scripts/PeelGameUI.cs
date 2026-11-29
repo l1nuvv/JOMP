@@ -68,6 +68,8 @@ namespace JustOneMorePeel
         int cabinetFoundCount, cabinetCard=-1;
         Vector2 cabinetScroll;
         PeelNoticeCollection.Card cabinetDiscovery;
+        Vector3 rareDiscoveryPosition;
+        float rareDiscoveryUntil;
         int discoveryFrame=-1, discoveriesInFrame;
         float discoveryUntil;
         int payoutAmount, payoutFrame=-1;
@@ -133,12 +135,15 @@ namespace JustOneMorePeel
             shopPurchase=null;capacityPurchased=false;purchaseSaveFailed=false;
         }
         internal void ShowWelcome() { noticeUntil=Time.time+5; }
-        internal void ShowCabinetDiscovery(PeelNoticeCollection.Card card)
+        internal void ShowCabinetDiscovery(PeelNoticeCollection.Card card,Vector3 position)
         {
             discoveriesInFrame=discoveryFrame==Time.frameCount ? discoveriesInFrame+1 : 1;
             discoveryFrame=Time.frameCount;
             cabinetDiscovery=card;
             discoveryUntil=Time.unscaledTime+2.8f;
+            if(!card.Rare)return;
+            rareDiscoveryPosition=position;
+            rareDiscoveryUntil=Time.unscaledTime+.55f;
         }
         internal void Notify(PeelText key)
         {
@@ -665,9 +670,26 @@ namespace JustOneMorePeel
             float remaining=discoveryUntil-Time.unscaledTime;
             if(cabinetDiscovery==null || remaining<=0)return;
             string label=discoveriesInFrame==1
-                ? (ru ? "В шкафу · " : "Added to the cabinet · ")+cabinetDiscovery.Title(ru)
+                ? (cabinetDiscovery.Rare
+                    ? (ru ? "Редкий оттиск в шкафу · " : "Rare print in the cabinet · ")
+                    : (ru ? "В шкафу · " : "Added to the cabinet · "))+cabinetDiscovery.Title(ru)
                 : (ru ? "Новых оттисков в шкафу · " : "New prints in the cabinet · ")+discoveriesInFrame;
             DrawGuidanceLabel(label,w*.5f,h*.26f,w*.65f,Mathf.Clamp01(remaining/.35f));
+
+            float pulse=Mathf.Clamp01((rareDiscoveryUntil-Time.unscaledTime)/.55f);
+            if(pulse<=0 || !view)return;
+            Vector3 point=view.WorldToViewportPoint(rareDiscoveryPosition);
+            if(point.z<=0 || point.x<0 || point.x>1 || point.y<0 || point.y>1)return;
+            Vector2 centre=new Vector2(point.x*w,(1f-point.y)*h);
+            float radius=Mathf.Lerp(38f,18f,pulse);
+            Color ink=new Color(Ink.r,Ink.g,Ink.b,pulse*.95f);
+            Color gold=new Color(Amber.r,Amber.g,Amber.b,pulse);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=centre.x+side*radius;
+                Fill(new Rect(x-8f,centre.y-2f,16f,4f),ink);
+                Fill(new Rect(x-6f,centre.y-1f,12f,2f),gold);
+            }
         }
 
         void DrawSaveWarning(float y,bool ru)
@@ -1002,7 +1024,8 @@ namespace JustOneMorePeel
         void DrawCabinetCard(Rect rect,PeelNoticeCollection.Card card,bool ru)
         {
             float x=rect.x+16, width=rect.width-32;
-            GUI.Label(new Rect(x,rect.y+9,width,23),CabinetSeriesName(card.Series,ru),small);
+            GUI.Label(new Rect(x,rect.y+9,width,23),card.Rare
+                ? (ru ? "Редкий оттиск" : "Rare print") : CabinetSeriesName(card.Series,ru),small);
             GUI.Label(new Rect(x,rect.y+33,width,62),card.Title(ru),collectionTitle);
             DrawCabinetPrint(new Rect(x,rect.y+102,width,296),card.Design);
             GUI.Label(new Rect(x,rect.y+410,width,23),

@@ -50,17 +50,34 @@ namespace JustOneMorePeel
             }
 
             var pools = new[] { new List<int>(), new List<int>() };
+            var rarePrints = new List<int>();
             for (int i = 0; i < formats.Length; i++)
             {
                 string variant = settings.PaperVariantId(i);
                 if (plain[i] ||
                     (variant != null && variant.StartsWith("NW-", StringComparison.Ordinal)) ||
                     (!usedAsNotice[i] && (variant == "31_RoundsLog" || variant == "32_ArchiveLoan"))) continue;
-                pools[formats[i]].Add(i);
+                if (PeelNoticeCollection.IsRare(variant)) rarePrints.Add(i);
+                else pools[formats[i]].Add(i);
+            }
+
+            var random = new System.Random();
+            foreach (int design in rarePrints)
+            {
+                int selected = -1, matches = 0;
+                for (int i = 0; i < slots.Count; i++)
+                {
+                    var slot = slots[i];
+                    if (slot.layer > 0 && slot.format == formats[design] && random.Next(++matches) == 0)
+                        selected = i;
+                }
+                if (selected < 0) continue;
+                var (stack, layer, _) = slots[selected];
+                stack.ShiftDesigns[layer] = design;
+                slots.RemoveAt(selected);
             }
 
             var neighbors = FindNeighbors(stacks, cells);
-            var random = new System.Random();
             var nearbyPrints = new HashSet<int>();
             for (int i = slots.Count - 1; i >= 0; i--)
             {

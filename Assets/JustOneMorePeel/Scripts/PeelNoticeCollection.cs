@@ -6,6 +6,7 @@ namespace JustOneMorePeel
     internal sealed class PeelNoticeCollection
     {
         internal const int SeriesCount = 2;
+        internal static bool IsRare(string id) => id?.EndsWith("_Rare", StringComparison.Ordinal) == true;
 
         // The paired print textures share this asset name in both languages.
         static readonly (string id, int series, string ru, string en, string noteRu, string noteEn)[] Catalogue =
@@ -16,6 +17,7 @@ namespace JustOneMorePeel
             ("08_Electrician", 0, "Электрик по соседству", "Neighbourhood electrician", "Павел из квартиры 12 просит звонить в дверь после шести.", "Pavel from flat 12 asks callers to ring his doorbell after six."),
             ("12_BookExchange", 0, "Помощник в магазин", "Shop assistant wanted", "Магазин ищет помощника для приёмки товара и работы в зале.", "The shop needs help receiving deliveries and working on the shop floor."),
             ("14_FoundKeys", 0, "Найдены ключи", "Keys found", "Связку нашли вечером у арки. Ключи оставили в первом подъезде.", "The keys were found by the arch in the evening and left at entrance 1."),
+            ("14_FoundKeys_Rare", 0, "Найдены ключи · перепечатка", "Keys found · reprint", "На повторном оттиске фото стало коричневым. Связку перенесли в приёмную.", "The photo turned sepia in the reprint. The keys were moved to reception."),
             ("15_WaterNotice", 0, "Отключение воды", "Water shutoff", "Управляющая организация предупредила два подъезда о ремонте трубы.", "Building management warned two entrances about pipe repairs."),
             ("17_SeedExchange", 0, "Розыск", "Wanted notice", "В ориентировке указан выход на площадь, где видели подозреваемого.", "The notice names the exit to the square as the last place the suspect was seen."),
             ("20_BreadWindow", 0, "Продавец в пекарню", "Bakery assistant wanted", "В объявлении о работе предлагают утренние смены у остановки.", "The bakery by the stop offers morning shifts."),
@@ -28,6 +30,7 @@ namespace JustOneMorePeel
             ("22_PhotoWalk", 1, "Обмен кассет", "Tape swap", "На встречу у арки приглашали принести свои записи.", "Neighbours were invited to bring their own tapes to the arch."),
             ("23_YardTheatre", 1, "Шум города", "City noise", "Три группы выступали в клубе у трамвайного кольца.", "Three bands played at the club by the tram loop."),
             ("25_PianoLessons", 1, "Уроки фортепиано", "Piano lessons", "Мария Ивановна приглашала на уроки детей и взрослых.", "Maria Ivanovna offered lessons for children and adults."),
+            ("25_PianoLessons_Rare", 1, "Уроки фортепиано · проба", "Piano lessons · proof", "На голубой пробе Мария Ивановна добавила вечернюю группу по средам.", "Maria Ivanovna added a Wednesday evening class to the blue proof."),
             ("30_OldSummerFair", 1, "Вечер пластинок", "Record night", "Дом культуры приглашал потанцевать под музыку из домашней коллекции.", "The community centre invited neighbours to dance to records from a home collection.")
         };
 
@@ -52,6 +55,7 @@ namespace JustOneMorePeel
 
             internal string Title(bool ru) => ru ? titleRu : titleEn;
             internal string Note(bool ru) => ru ? noteRu : noteEn;
+            internal bool Rare => IsRare(Id);
         }
 
         readonly Card[] cardsByDesign;

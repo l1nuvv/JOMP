@@ -564,7 +564,7 @@ namespace JustOneMorePeel
         {
             ClearedPosters++;
             if(hub && hub.Collection.RecordClearedSheet(stack,stack.ClearedPosters-1) is { } discovery)
-                ui.ShowCabinetDiscovery(discovery);
+                ui.ShowCabinetDiscovery(discovery,stack.transform.position);
             PosterWasCleared?.Invoke(stack);
         }
         public void PosterMaterialsChanged(PeelPosterStack stack)

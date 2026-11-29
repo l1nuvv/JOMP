@@ -9124,6 +9124,8 @@ MonoBehaviour:
   - {fileID: 2100000, guid: d4d978fee10ceb64fa29a274151cb55f, type: 2}
   - {fileID: 2100000, guid: 38dacc24d9675c74498a1ac093c87a2f, type: 2}
   - {fileID: 2100000, guid: 5f102dbd5cf13c840a074d1ccac1754c, type: 2}
+  - {fileID: 2100000, guid: 54c4bb1d95124f268d7963f59c87c85a, type: 2}
+  - {fileID: 2100000, guid: 5cbae71ec72c4c38b638d9345733f98c, type: 2}
   englishPapers:
   - {fileID: 2100000, guid: 6587facc431d3f346824596c272d2c78, type: 2}
   - {fileID: 2100000, guid: 1b8ec4f8a2bfcde4c94dabe9db40a678, type: 2}
@@ -9158,6 +9160,8 @@ MonoBehaviour:
   - {fileID: 2100000, guid: c1be30b8acc2a2e4183c88cb29cc2fda, type: 2}
   - {fileID: 2100000, guid: cbf33cb0a04109e4080b516195ca43ae, type: 2}
   - {fileID: 2100000, guid: 5f102dbd5cf13c840a074d1ccac1754c, type: 2}
+  - {fileID: 2100000, guid: fe42b72fc4174d14b49f0d78fbd89bac, type: 2}
+  - {fileID: 2100000, guid: 08ead28ed09b4b1192395744e384cf4c, type: 2}
   opaquePapers: 000100000000000000000101010101010100010100010101000101010100010101y
   paperAspects:
   - 1.3333334
@@ -9193,6 +9197,8 @@ MonoBehaviour:
   - 1.4
   - 0.60714287
   - 1
+  - 1
+  - 1.3339844
   wallWriting: {fileID: 0}
 --- !u!4 &202054435
 Transform:
