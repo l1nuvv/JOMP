@@ -62,10 +62,10 @@ namespace JustOneMorePeel
         readonly Camera view;
         bool focusMenu=true;
         int menuSelection;
-        const int CabinetColumns=5;
-        const float CabinetRow=148, CabinetViewport=480, CabinetHeading=34;
+        const int CabinetColumns=5, CabinetCategoryCount=2;
+        const float CabinetRow=148, CabinetViewport=438, CabinetHeading=34;
         readonly List<PeelNoticeCollection.Card> cabinetCards=new();
-        int cabinetFoundCount, cabinetCard=-1;
+        int cabinetCategory, cabinetFoundCount, cabinetSearchBays, cabinetCard=-1;
         Vector2 cabinetScroll;
         PeelNoticeCollection.Card cabinetDiscovery;
         Vector3 rareDiscoveryPosition;
@@ -131,7 +131,7 @@ namespace JustOneMorePeel
         internal void ResetMenu(int selection=0)
         {
             menuSelection=selection;focusMenu=true;
-            if(CurrentScreen==PeelScreen.ReadingHubCabinet)PrepareCabinet();
+            if(CurrentScreen==PeelScreen.ReadingHubCabinet)SelectCabinetCategory(0);
             shopPurchase=null;capacityPurchased=false;purchaseSaveFailed=false;
         }
         internal void ShowWelcome() { noticeUntil=Time.time+5; }
@@ -847,17 +847,20 @@ namespace JustOneMorePeel
             if(MenuButton(new Rect(width*.5f-90f,height-52f,180f,36f),T(PeelText.Back),0,primary:true))session.Back();
         }
 
-        void PrepareCabinet()
+        void SelectCabinetCategory(int category)
         {
+            cabinetCategory=menuSelection=category;
+            focusMenu=true;
             cabinetCards.Clear();
-            cabinetFoundCount=0;
+            cabinetFoundCount=cabinetSearchBays=0;
             cabinetCard=-1;
             cabinetScroll=Vector2.zero;
             foreach(var card in hub.Collection.Cards)
             {
-                if(card.AvailableBays==0)continue;
+                if(card.AvailableBays==0 || card.Rare!=(category==1))continue;
                 cabinetCards.Add(card);
                 if(card.FoundBays!=0)cabinetFoundCount++;
+                else cabinetSearchBays|=card.AvailableBays;
             }
 
             bool ru=Settings.Language==PeelLanguage.Russian;
@@ -882,10 +885,18 @@ namespace JustOneMorePeel
 
         void NavigateCabinetGrid(int tab,int vertical,int horizontal,bool confirm)
         {
-            int next=menuSelection;
+            int next=menuSelection-CabinetCategoryCount;
             int back=cabinetCards.Count;
             if(tab!=0)
-                next=(next+back+1+tab)%(back+1);
+            {
+                int count=back+CabinetCategoryCount+1;
+                next=(menuSelection+count+tab)%count-CabinetCategoryCount;
+            }
+            else if(next<0)
+            {
+                if(horizontal!=0)next=Mathf.Clamp(next+horizontal,-CabinetCategoryCount,-1);
+                else if(vertical>0)next=0;
+            }
             else if(vertical>0 && next<back)
             {
                 int end=next<cabinetFoundCount ? cabinetFoundCount : back;
@@ -895,23 +906,24 @@ namespace JustOneMorePeel
                     ? Mathf.Min(end+cell%CabinetColumns,end==back ? back : back-1)
                     : Mathf.Min(next+CabinetColumns,end-1);
             }
-            else if(vertical<0 && back>0)
+            else if(vertical<0)
             {
-                if(next==back)next=back-1;
+                if(next==back)next=back>0 ? back-1 : cabinetCategory-CabinetCategoryCount;
                 else if(next>=cabinetFoundCount && next<cabinetFoundCount+CabinetColumns)
-                    next=cabinetFoundCount==0 ? next : Mathf.Min(cabinetFoundCount-1,
+                    next=cabinetFoundCount==0 ? cabinetCategory-CabinetCategoryCount : Mathf.Min(cabinetFoundCount-1,
                         (cabinetFoundCount-1)/CabinetColumns*CabinetColumns+next-cabinetFoundCount);
                 else if(next>=CabinetColumns)next-=CabinetColumns;
+                else next=cabinetCategory-CabinetCategoryCount;
             }
             else if(horizontal<0 && next<back && CabinetColumn(next)!=0)
                 next--;
             else if(horizontal>0 && next+1<back && next+1!=cabinetFoundCount && CabinetColumn(next)<CabinetColumns-1)
                 next++;
 
-            if(next!=menuSelection)
+            if(next+CabinetCategoryCount!=menuSelection)
             {
-                menuSelection=next;focusMenu=true;
-                if(next<back)
+                menuSelection=next+CabinetCategoryCount;focusMenu=true;
+                if(next>=0 && next<back)
                 {
                     float y=CabinetTileY(next);
                     cabinetScroll.y=Mathf.Clamp(cabinetScroll.y,Mathf.Max(0,y+CabinetRow-CabinetViewport),y);
@@ -922,10 +934,15 @@ namespace JustOneMorePeel
 
         void ActivateCabinetOption(int option)
         {
-            if(option==cabinetCards.Count)session.Back();
+            if(option<CabinetCategoryCount)
+            {
+                if(option!=cabinetCategory)SelectCabinetCategory(option);
+            }
+            else if(option==cabinetCards.Count+CabinetCategoryCount)session.Back();
             else
             {
-                menuSelection=cabinetCard=option;
+                menuSelection=option;
+                cabinetCard=option-CabinetCategoryCount;
                 focusMenu=true;
             }
         }
@@ -956,17 +973,24 @@ namespace JustOneMorePeel
             Panel(panel);
             float x=panel.x+26, y=panel.y+19;
             GUI.Label(new Rect(x,y,680,46),PeelPavilionHub.CabinetTitle(ru),title);
+            if(MenuButton(new Rect(x,y+57,154,34),ru ? "Обычные" : "Common",0,primary:cabinetCategory==0))
+                ActivateCabinetOption(0);
+            if(MenuButton(new Rect(x+164,y+57,154,34),ru ? "Редкие" : "Rare",1,primary:cabinetCategory==1))
+                ActivateCabinetOption(1);
             float contentHeight=CabinetHeading+CabinetFoundHeight;
             if(cabinetFoundCount<cabinetCards.Count)
                 contentHeight+=CabinetHeading+CabinetGridHeight(cabinetCards.Count-cabinetFoundCount);
-            cabinetScroll=GUI.BeginScrollView(new Rect(x,y+61,692,CabinetViewport),cabinetScroll,
+            cabinetScroll=GUI.BeginScrollView(new Rect(x,y+103,692,CabinetViewport),cabinetScroll,
                 new Rect(0,0,674,contentHeight));
             x=1;y=0;
             GUI.Label(new Rect(x,y,610,28),$"{(ru ? "Найдено" : "Found")}  {cabinetFoundCount} / {cabinetCards.Count}",hudPrimary);
             y+=CabinetHeading;
             if(cabinetFoundCount==0)
             {
-                GUI.Label(new Rect(x,y,610,30),ru ? "Здесь появятся объявления, снятые целиком." : "Fully removed notices will appear here.",small);
+                string empty=cabinetCards.Count==0
+                    ? (ru ? "В этой смене здесь нет оттисков." : "There are no prints in this category in this shift.")
+                    : (ru ? "Здесь появятся объявления, снятые целиком." : "Fully removed notices will appear here.");
+                GUI.Label(new Rect(x,y,610,30),empty,small);
             }
             else y=DrawCabinetGrid(x,y,0,cabinetFoundCount,ru);
 
@@ -993,14 +1017,12 @@ namespace JustOneMorePeel
                 GUI.Label(new Rect(detail.x+18,detail.center.y-36,detail.width-36,72),
                     ru ? "Выберите ячейку." : "Select a tile.",center);
 
-            int searchBays=0;
-            for(int series=0;series<PeelNoticeCollection.SeriesCount;series++)
-                searchBays|=hub.Collection.SeriesProgress(series).searchBays;
-            if(searchBays!=0)
+            if(cabinetSearchBays!=0)
                 GUI.Label(new Rect(x+187,panel.yMax-50,440,32),
-                    (ru ? "Где искать · пролёты " : "Where to look · bays ")+CabinetBayList(searchBays),small);
-            if(MenuButton(new Rect(x,panel.yMax-54,164,36),T(PeelText.Back),cabinetCards.Count,primary:true))
-                ActivateCabinetOption(cabinetCards.Count);
+                    (ru ? "Где искать · пролёты " : "Where to look · bays ")+CabinetBayList(cabinetSearchBays),small);
+            int back=cabinetCards.Count+CabinetCategoryCount;
+            if(MenuButton(new Rect(x,panel.yMax-54,164,36),T(PeelText.Back),back,primary:true))
+                ActivateCabinetOption(back);
         }
 
         float DrawCabinetGrid(float x,float y,int start,int end,bool ru)
@@ -1010,7 +1032,8 @@ namespace JustOneMorePeel
             {
                 int cell=index-start;
                 var rect=new Rect(x+cell%CabinetColumns*stepX,y+cell/CabinetColumns*CabinetRow,cellWidth,CabinetRow-8);
-                if(MenuButton(rect,index>=cabinetFoundCount ? "?" : "",index))ActivateCabinetOption(index);
+                int option=index+CabinetCategoryCount;
+                if(MenuButton(rect,index>=cabinetFoundCount ? "?" : "",option))ActivateCabinetOption(option);
                 if(index==cabinetCard)Fill(new Rect(rect.x+1,rect.yMax-4,rect.width-2,3),Amber,1);
                 if(index>=cabinetFoundCount)
                     continue;
