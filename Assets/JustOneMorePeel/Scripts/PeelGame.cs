@@ -337,6 +337,9 @@ namespace JustOneMorePeel
             if(CanSaveShift)
             {
                 if(!LoadWorld())return;
+#if UNITY_EDITOR
+                completionSeen=routePrototype && routePrototype.Completed;
+#endif
                 if(routePrototype)furthestAnnouncedArea=routePrototype.CurrentArea;
                 worldSession=true;nextWorldSave=Time.unscaledTime+5f;
             }

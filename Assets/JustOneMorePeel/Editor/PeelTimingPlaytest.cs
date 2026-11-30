@@ -11,6 +11,7 @@ namespace JustOneMorePeel
     {
         const string MenuPath = "Just One More Peel/Start isolated timing playtest";
         const string RouteScene = "Assets/JustOneMorePeel/Scenes/ThreeAreaPrototype.unity";
+        const string MainRouteScene = "Assets/JustOneMorePeel/Scenes/MainRoute.unity";
         const string SavePathKey = "JustOneMorePeel.TimingPlaytest.SavePath";
         const string TimingLogName = "timing.log";
 
@@ -28,8 +29,9 @@ namespace JustOneMorePeel
         [MenuItem(MenuPath, true)]
         static bool CanStart()
         {
+            string scene = SceneManager.GetActiveScene().path;
             return !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling
-                && SceneManager.sceneCount == 1 && SceneManager.GetActiveScene().path == RouteScene
+                && SceneManager.sceneCount == 1 && (scene == RouteScene || scene == MainRouteScene)
                 && string.IsNullOrEmpty(PeelGame.WorldSavePathOverride);
         }
 
