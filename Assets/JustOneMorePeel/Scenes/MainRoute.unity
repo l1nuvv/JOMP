@@ -1092,9 +1092,9 @@ MonoBehaviour:
   sequenceOffset: 0
   deeperDesigns: 
   maximumPaperSize: 0.7
-  firstLayerScale: 1
+  firstLayerScale: 0.96
   deeperLayerScale: 0.64
-  firstLayerOffset: 0.004
+  firstLayerOffset: 0.014
   scatteredLayers: 0
   precisionWork: 1
   front:
@@ -12635,9 +12635,9 @@ MonoBehaviour:
   sequenceOffset: 0
   deeperDesigns: 
   maximumPaperSize: 1.1
-  firstLayerScale: 0.99
+  firstLayerScale: 1.3
   deeperLayerScale: 1.012
-  firstLayerOffset: 0.032
+  firstLayerOffset: 0
   scatteredLayers: 0
   precisionWork: 0
   front:
