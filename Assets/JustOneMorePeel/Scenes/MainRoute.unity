@@ -4889,10 +4889,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JustOneMorePeel.PeelPosterStack
   posterCount: 2
-  firstDesign: 28
-  secondDesign: 30
+  firstDesign: 37
+  secondDesign: 38
   sequenceOffset: 0
   deeperDesigns: 
+  storyPrints: 2500000026000000i
   maximumPaperSize: 0.52
   firstLayerScale: 1
   deeperLayerScale: 1.04
@@ -9810,6 +9811,8 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 99fd1def378605f4db253708d5ba0a2e, type: 2}
   - {fileID: 2100000, guid: 54c4bb1d95124f268d7963f59c87c85a, type: 2}
   - {fileID: 2100000, guid: 5cbae71ec72c4c38b638d9345733f98c, type: 2}
+  - {fileID: 2100000, guid: 3e30f045737349b6b65d184c19940e96, type: 2}
+  - {fileID: 2100000, guid: 86fdb82aae3c4739bfd382264a0dc093, type: 2}
   englishPapers:
   - {fileID: 2100000, guid: 6587facc431d3f346824596c272d2c78, type: 2}
   - {fileID: 2100000, guid: 1b8ec4f8a2bfcde4c94dabe9db40a678, type: 2}
@@ -9848,7 +9851,9 @@ MonoBehaviour:
   - {fileID: 2100000, guid: de378b7289bc191449d83cf45c9a1b1f, type: 2}
   - {fileID: 2100000, guid: fe42b72fc4174d14b49f0d78fbd89bac, type: 2}
   - {fileID: 2100000, guid: 08ead28ed09b4b1192395744e384cf4c, type: 2}
-  opaquePapers: 0001000000000000000001010101010101000101000101010001010101000101010101y
+  - {fileID: 2100000, guid: 1e87d3ed88ce4a929ae501768865b1dd, type: 2}
+  - {fileID: 2100000, guid: 4321093dc3fb4806a593946a160590e6, type: 2}
+  opaquePapers: 000100000000000000000101010101010100010100010101000101010100010101010100000101y
   paperAspects:
   - 1.3333334
   - 1.3333334
@@ -9887,6 +9892,8 @@ MonoBehaviour:
   - 1.4138889
   - 1
   - 1.3339844
+  - 0.6660156
+  - 1.4
   wallWriting: {fileID: 0}
 --- !u!4 &510054571
 Transform:

@@ -63,6 +63,47 @@ def archive(ru):
     return sheet
 
 
+def return_cover(ru):
+    sheet = stock((900, 600), "#ded8bc")
+    d = ImageDraw.Draw(sheet)
+    header, title, instruction, footer = (
+        ("ДОМОВОЙ АРХИВ  /  ХРАНЕНИЕ", "Возврат дел",
+         "Талоны сверять с журналом.", "ПОЛКА Б")
+        if ru else
+        ("HOUSE ARCHIVE  /  STORAGE", "File returns",
+         "Check slips against the ledger.", "SHELF B")
+    )
+    d.rectangle((0, 0, 900, 98), fill="#475e54")
+    line(d, (47, 31), header, FONTS/"courbd.ttf", 32, "#f0ebd5", 806)
+    line(d, (45, 164), title, FONTS/"timesbd.ttf", 104, limit=810)
+    d.line((45, 304, 852, 304), fill="#838879", width=3)
+    line(d, (50, 352), instruction, FONTS/"times.ttf", 56, limit=800)
+    d.rectangle((49, 490, 339, 555), outline=RED, width=3)
+    line(d, (70, 507), footer, FONTS/"courbd.ttf", 33, RED, 244)
+    return sheet
+
+
+def return_ledger(ru):
+    sheet = stock((640, 896), "#d9dbcd")
+    d = ImageDraw.Draw(sheet)
+    title, fund, file, entry, date, status = (
+        ("Журнал возврата", "ФОНД 04", "ДЕЛО", "17 / Б", "ПРИНЯТО  14.X", "Папка на месте")
+        if ru else
+        ("Returns ledger", "FONDS 04", "FILE", "17 / B", "RECEIVED  14.X", "File on shelf")
+    )
+    d.rectangle((0, 0, 19, 896), fill=RED)
+    line(d, (51, 71), title, FONTS/"timesbd.ttf", 66, limit=543)
+    d.line((48, 174, 592, 174), fill=INK, width=3)
+    d.rectangle((47, 238, 592, 638), outline="#788377", width=3)
+    line(d, (77, 269), fund, FONTS/"courbd.ttf", 37, RED)
+    line(d, (76, 350), file, FONTS/"courbd.ttf", 29)
+    line(d, (72, 391), entry, FONTS/"timesbd.ttf", 108, limit=490)
+    d.line((77, 536, 559, 536), fill="#788377", width=2)
+    line(d, (76, 566), date, FONTS/"courbd.ttf", 35, BLUE)
+    line(d, (76, 698), status, ROOT/"Fonts/Caveat.ttf", 59, BLUE, 480)
+    return sheet
+
+
 def remnants():
     sheet = stock((512,256), "#bbaa90").convert("RGBA")
     mask = Image.new("L",sheet.size)
@@ -82,4 +123,6 @@ if __name__ == "__main__":
         directory = OUT if russian else OUT/"English"
         rounds(russian).save(directory/"31_RoundsLog.png")
         archive(russian).save(directory/"32_ArchiveLoan.png")
+        return_cover(russian).save(directory/"NW-ArchiveReturnCover.png")
+        return_ledger(russian).save(directory/"NW-ArchiveReturnLedger.png")
     remnants().save(OUT/"GummedEdge.png")
