@@ -25,7 +25,9 @@ namespace JustOneMorePeel
 
         internal bool CanRead(Camera view) =>
             Physics.Raycast(view.transform.position, view.transform.forward, out var hit, 2.2f) &&
-            hit.collider == cabinet;
+            MatchesHit(hit);
+
+        internal bool MatchesHit(RaycastHit hit) => hit.distance <= 2.2f && hit.collider == cabinet;
 
         internal static string Title(bool ru) => ru ? "Объявления нашего двора" : "Our courtyard notices";
 

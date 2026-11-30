@@ -111,8 +111,11 @@ namespace JustOneMorePeel
         public bool CanInteract()
         {
             if (!game || !game.view || !game.player || !lightSwitch || !IsInBasement()) return false;
-            return Physics.Raycast(game.view.transform.position,game.view.transform.forward,out var hit,interactionReach) && hit.collider==lightSwitch;
+            return Physics.Raycast(game.view.transform.position,game.view.transform.forward,out var hit,interactionReach) && MatchesSwitchHit(hit);
         }
+        internal float InteractionReach => interactionReach;
+        internal bool MatchesSwitchHit(RaycastHit hit) =>
+            hit.distance<=interactionReach && hit.collider==lightSwitch && game && game.player && IsInBasement();
         bool IsInBasement() => game.player.transform.position.z>=entryZ && game.player.transform.position.z<exitZ;
         public bool TryToggle()
         {

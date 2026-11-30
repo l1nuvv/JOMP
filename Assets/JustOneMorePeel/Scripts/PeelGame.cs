@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 namespace JustOneMorePeel
 {
     public enum PeelScreen { Intro, Playing, Paused, Shop, Settings, ConfirmRestart, ReadingArchiveNote, ReadingHubCabinet }
+    internal enum PeelInteractionHint { None, ArchiveNote, Door, BasementLight, PavilionLight, Cabinet, DropOff, Shop }
 
     [RequireComponent(typeof(PeelSettings))]
     public class PeelGame : MonoBehaviour, IPeelGameUIState
@@ -500,8 +501,27 @@ namespace JustOneMorePeel
         PeelWorkbench WorkbenchInReach()
         {
             if(!view || !player || !Physics.Raycast(view.transform.position,view.transform.forward,out var hit,2.5f))return null;
+            return WorkbenchAt(hit);
+        }
+        PeelWorkbench WorkbenchAt(RaycastHit hit)
+        {
+            if(hit.distance>2.5f)return null;
             var workbench=hit.collider.GetComponentInParent<PeelWorkbench>();
             return workbench && (hub || (workbench==paperDropOff)==paperCollectionTrial) ? workbench : null;
+        }
+        PeelInteractionHint IPeelGameUIState.InteractionHint()
+        {
+            if(routePrototype && routePrototype.CanReadArchiveNote())return PeelInteractionHint.ArchiveNote;
+            float distance=basementLight ? Mathf.Max(2.5f,basementLight.InteractionReach) : 2.5f;
+            if(!view || !player || !Physics.Raycast(view.transform.position,view.transform.forward,out var hit,distance))
+                return PeelInteractionHint.None;
+            if(routePrototype && routePrototype.MatchesDoorHit(hit))return PeelInteractionHint.Door;
+            if(basementLight && basementLight.MatchesSwitchHit(hit))return PeelInteractionHint.BasementLight;
+            if(pavilion && pavilion.MatchesSwitchHit(hit,TotalPosters-ClearedPosters))return PeelInteractionHint.PavilionLight;
+            if(noticeCabinet?.MatchesHit(hit)==true)return PeelInteractionHint.Cabinet;
+            var workbench=WorkbenchAt(hit);
+            if(!workbench)return PeelInteractionHint.None;
+            return IsDropOff(workbench) ? PeelInteractionHint.DropOff : PeelInteractionHint.Shop;
         }
         public bool CanUseWorkbench() => WorkbenchInReach()!=null;
         public bool CanDeliverPaper() => IsDropOff(WorkbenchInReach());

@@ -44,9 +44,7 @@ namespace JustOneMorePeel
         bool TryUpgradePaperCapacity();
         bool TryBuySteam();
         bool TryExpandSteam();
-        bool CanUseWorkbench();
-        bool CanDeliverPaper();
-        bool CanReadHubCabinet();
+        PeelInteractionHint InteractionHint();
     }
 
     internal sealed class PeelGameUI
@@ -786,23 +784,21 @@ namespace JustOneMorePeel
 
         string PlayingHint(bool ru,bool complete,bool door,bool bundleFull)
         {
-            // Match the order of E interactions in PeelGame.Update.
-            if(routePrototype && routePrototype.CanReadArchiveNote())return T(PeelText.ReadArchiveNote);
-            if(routePrototype && routePrototype.CanOpenDoor())return ru ? "E — Открыть дверь" : "E — Open door";
-            if(basementLight && basementLight.CanInteract())
-                return basementLight.SwitchIsOn ? (ru ? "E — Выключить свет" : "E — Switch off light")
-                    : (ru ? "E — Включить свет" : "E — Switch on light");
-            if(pavilion && pavilion.CanTurnOn(view,TotalPosters-ClearedPosters))
-                return ru ? "E — Включить подсветку" : "E — Turn on the lights";
-            if(session.CanReadHubCabinet())return ru ? "E — Осмотреть шкаф" : "E — Inspect the cabinet";
-            if(session.CanDeliverPaper())
+            switch(session.InteractionHint())
             {
-                if(paperTrial)return T(session.CollectedItems>0 ? PeelText.PaperDropOffInteract : PeelText.PaperDropOffEmpty);
-                if(session.CollectedItems>0)return ru ? "E — Сдать бумагу" : "E — Drop off paper";
-                return ru ? "Пачка пуста" : "Bundle empty";
+                case PeelInteractionHint.ArchiveNote: return T(PeelText.ReadArchiveNote);
+                case PeelInteractionHint.Door: return ru ? "E — Открыть дверь" : "E — Open door";
+                case PeelInteractionHint.BasementLight:
+                    return basementLight.SwitchIsOn ? (ru ? "E — Выключить свет" : "E — Switch off light")
+                        : (ru ? "E — Включить свет" : "E — Switch on light");
+                case PeelInteractionHint.PavilionLight: return ru ? "E — Включить подсветку" : "E — Turn on the lights";
+                case PeelInteractionHint.Cabinet: return ru ? "E — Осмотреть шкаф" : "E — Inspect the cabinet";
+                case PeelInteractionHint.DropOff:
+                    if(paperTrial)return T(session.CollectedItems>0 ? PeelText.PaperDropOffInteract : PeelText.PaperDropOffEmpty);
+                    if(session.CollectedItems>0)return ru ? "E — Сдать бумагу" : "E — Drop off paper";
+                    return ru ? "Пачка пуста" : "Bundle empty";
+                case PeelInteractionHint.Shop: return T(PeelText.Workbench);
             }
-            if(session.CanUseWorkbench())
-                return T(PeelText.Workbench);
 
             if(AwaitingRelease && !bundleFull)return T(PeelText.ReleaseGrip);
             string hint=bundleFull ? "" : TargetHint();

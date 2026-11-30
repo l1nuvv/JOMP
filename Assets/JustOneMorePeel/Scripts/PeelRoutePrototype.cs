@@ -113,9 +113,12 @@ namespace JustOneMorePeel
         }
         public bool CanOpenDoor()
         {
-            if(!courtyardUnlocked || courtyardOpen || !game || !game.view || !courtyardDoor || !courtyardDoor.activeInHierarchy)return false;
-            return Physics.Raycast(game.view.transform.position,game.view.transform.forward,out var hit,2.5f) && hit.collider.gameObject==courtyardDoor;
+            if(!DoorReady || !game || !game.view)return false;
+            return Physics.Raycast(game.view.transform.position,game.view.transform.forward,out var hit,2.5f) && MatchesDoorHit(hit);
         }
+        bool DoorReady => courtyardUnlocked && !courtyardOpen && courtyardDoor && courtyardDoor.activeInHierarchy;
+        internal bool MatchesDoorHit(RaycastHit hit) =>
+            DoorReady && hit.distance<=2.5f && hit.collider.gameObject==courtyardDoor;
         public bool TryOpenDoor()
         {
             if(!CanOpenDoor())return false;

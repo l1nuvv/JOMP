@@ -14,7 +14,10 @@ namespace JustOneMorePeel
         internal bool CanTurnOn(Camera view, int remaining) =>
             remaining == 0 && !IsLit &&
             Physics.Raycast(view.transform.position, view.transform.forward, out var hit, 2.2f) &&
-            hit.collider == lightSwitch;
+            MatchesSwitchHit(hit, remaining);
+
+        internal bool MatchesSwitchHit(RaycastHit hit, int remaining) =>
+            remaining == 0 && !IsLit && hit.distance <= 2.2f && hit.collider == lightSwitch;
 
         internal void SetLight(bool on) => backlight.SetActive(on);
 
