@@ -79,7 +79,7 @@ namespace JustOneMorePeel
             }
         }
 
-        internal void UpdateFootsteps(Vector3 position,bool movementActive,bool grounded,bool indoors)
+        internal void UpdateFootsteps(Vector3 position,bool movementActive,bool grounded,int area)
         {
             if(!footsteps)return;
 
@@ -104,7 +104,7 @@ namespace JustOneMorePeel
             {
                 wasGrounded=true;
                 float drop=airbornePeak-position.y;
-                if(drop>=.24f)PlayMovementSound(landingClip,indoors,Mathf.Lerp(.24f,.42f,Mathf.Clamp01(drop/1.2f)));
+                if(drop>=.24f)PlayMovementSound(landingClip,area,Mathf.Lerp(.24f,.42f,Mathf.Clamp01(drop/1.2f)));
                 return;
             }
 
@@ -115,15 +115,21 @@ namespace JustOneMorePeel
 
             var clip=footstepClips[nextFootstep];
             nextFootstep=(nextFootstep+1)%footstepClips.Length;
-            PlayMovementSound(clip,indoors,indoors ? .25f : .32f);
+            PlayMovementSound(clip,area,area==0 ? .32f : .25f);
         }
 
-        void PlayMovementSound(AudioClip clip,bool indoors,float gain)
+        void PlayMovementSound(AudioClip clip,int area,float gain)
         {
             if(!clip || Settings.SoundVolume<=0f)return;
-            footstepFilter.cutoffFrequency=indoors ? 3200f : 7500f;
-            footsteps.pitch=indoors ? .91f : 1f;
-            footsteps.PlayOneShot(clip,gain);
+            var (cutoff,pitch,roomGain)=area switch
+            {
+                1 => (3200f,.91f,1f),
+                2 => (2300f,.97f,.8f),
+                _ => (7500f,1f,1f)
+            };
+            footstepFilter.cutoffFrequency=cutoff;
+            footsteps.pitch=pitch;
+            footsteps.PlayOneShot(clip,gain*roomGain);
         }
 
         static AudioSource CreateAreaLoop(GameObject parent,string clipName)

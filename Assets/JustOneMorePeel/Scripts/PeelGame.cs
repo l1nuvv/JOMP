@@ -94,6 +94,7 @@ namespace JustOneMorePeel
         float nextWorldSave, completionSummaryUntil;
         bool HasSavedShift => archiveIssueSlice || routePrototype || pavilion;
         bool CanSaveShift => HasSavedShift && (!routePrototype || !routePrototype.ReviewMode);
+        int AudioArea => archiveIssueSlice ? 2 : routePrototype ? routePrototype.CurrentArea : 0;
         int furthestAnnouncedArea;
         Vector3 spawnPosition;
         Quaternion spawnRotation;
@@ -213,7 +214,7 @@ namespace JustOneMorePeel
         void Update()
         {
             audio.UpdatePeelSound(Time.unscaledDeltaTime);
-            audio.UpdateAreaAmbience(Time.unscaledDeltaTime,archiveIssueSlice ? 2 : routePrototype ? routePrototype.CurrentArea : 0,
+            audio.UpdateAreaAmbience(Time.unscaledDeltaTime,AudioArea,
                 routePrototype && CurrentScreen==PeelScreen.Playing && routePrototype.KnockActive);
             if(!screenController.ApplicationFocused)return;
             if(routePrototype && CurrentScreen==PeelScreen.Playing && player.transform.position.y < -10f)
@@ -610,7 +611,7 @@ namespace JustOneMorePeel
             }
             if(player)
                 audio.UpdateFootsteps(player.transform.position,CurrentScreen==PeelScreen.Playing && screenController.ApplicationFocused &&
-                    controller && controller.enabled,controller && controller.Grounded,archiveIssueSlice || (routePrototype && routePrototype.CurrentArea>0));
+                    controller && controller.enabled,controller && controller.Grounded,AudioArea);
         }
         void OnGUI() => ui?.Draw();
         void OnApplicationFocus(bool focused)
