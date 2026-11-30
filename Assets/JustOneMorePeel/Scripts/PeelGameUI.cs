@@ -61,7 +61,7 @@ namespace JustOneMorePeel
         readonly Camera view;
         bool focusMenu=true;
         int menuSelection;
-        const int CabinetColumns=5, CabinetCategoryCount=2;
+        const int CabinetColumns=5, CabinetCategoryCount=3, CabinetAlbumCategory=2;
         const float CabinetRow=148, CabinetViewport=438, CabinetHeading=34;
         readonly List<PeelNoticeCollection.Card> cabinetCards=new();
         int cabinetCategory, cabinetFoundCount, cabinetSearchBays, cabinetCard=-1;
@@ -860,6 +860,7 @@ namespace JustOneMorePeel
             cabinetFoundCount=cabinetSearchBays=0;
             cabinetCard=-1;
             cabinetScroll=Vector2.zero;
+            if(category==CabinetAlbumCategory)return;
             foreach(var card in noticeCabinet.Collection.Cards)
             {
                 if(card.AvailableBays==0 || card.Rare!=(category==1))continue;
@@ -992,6 +993,16 @@ namespace JustOneMorePeel
                 ActivateCabinetOption(0);
             if(MenuButton(new Rect(x+164,y+57,154,34),ru ? "Редкие" : "Rare",1,primary:cabinetCategory==1))
                 ActivateCabinetOption(1);
+            if(MenuButton(new Rect(x+328,y+57,154,34),ru ? "Альбом" : "Album",CabinetAlbumCategory,primary:cabinetCategory==CabinetAlbumCategory))
+                ActivateCabinetOption(CabinetAlbumCategory);
+            if(cabinetCategory==CabinetAlbumCategory)
+            {
+                DrawCabinetSpread(new Rect(x,y+103,572,CabinetViewport),0,ru);
+                DrawCabinetSpread(new Rect(x+592,y+103,572,CabinetViewport),1,ru);
+                if(MenuButton(new Rect(x,panel.yMax-54,164,36),T(PeelText.Back),CabinetCategoryCount,primary:true))
+                    ActivateCabinetOption(CabinetCategoryCount);
+                return;
+            }
             float contentHeight=CabinetHeading+CabinetFoundHeight;
             if(cabinetFoundCount<cabinetCards.Count)
                 contentHeight+=CabinetHeading+CabinetGridHeight(cabinetCards.Count-cabinetFoundCount);
@@ -1040,6 +1051,42 @@ namespace JustOneMorePeel
             int back=cabinetCards.Count+CabinetCategoryCount;
             if(MenuButton(new Rect(x,panel.yMax-54,164,36),T(PeelText.Back),back,primary:true))
                 ActivateCabinetOption(back);
+        }
+
+        void DrawCabinetSpread(Rect page,int series,bool ru)
+        {
+            Fill(page,new Color(.12f,.17f,.15f),8f);
+            float x=page.x+16, y=page.y+12, width=page.width-32;
+            var collection=noticeCabinet.Collection;
+            var (found,total,_)=collection.SeriesProgress(series);
+            GUI.Label(new Rect(x,y,width,40),CabinetSeriesName(series,ru),collectionTitle);
+            if(total==0 || found<total)
+            {
+                string message=total==0
+                    ? (ru ? "В этой смене нет оттисков этой серии." : "This series has no prints in this shift.")
+                    : (ru ? $"Соберите все оттиски серии, чтобы открыть разворот. Найдено {found} из {total}."
+                          : $"Collect every print in this series to open the spread. Found {found} of {total}.");
+                GUI.Label(new Rect(x,y+55,width,90),message,text);
+                return;
+            }
+
+            const int columns=4;
+            const float rowHeight=72f;
+            float cellWidth=width/columns;
+            int index=0;
+            foreach(var card in collection.Cards)
+            {
+                if(card.Series!=series || card.AvailableBays==0)continue;
+                DrawCabinetPrint(new Rect(x+index%columns*cellWidth,y+50+index/columns*rowHeight,cellWidth-8,rowHeight-6),card.Design);
+                index++;
+            }
+            string caption=series==0
+                ? (ru ? "Связка у арки, посылка у Нины, звонок после шести. Так соседи находили друг друга, даже когда были незнакомы."
+                      : "Keys by the arch, a parcel at Nina’s, a doorbell after six. This was how neighbours found each other before they knew each other’s names.")
+                : (ru ? "По четвергам играли в шахматы, у арки менялись кассетами, а на концерте хватило пианино и баса."
+                      : "Chess on Thursdays, tapes traded by the arch, and a neighbourhood concert that needed only piano and bass.");
+            float captionY=y+60+(index+columns-1)/columns*rowHeight;
+            GUI.Label(new Rect(x,captionY,width,page.yMax-captionY-10),caption,text);
         }
 
         float DrawCabinetGrid(float x,float y,int start,int end,bool ru)
