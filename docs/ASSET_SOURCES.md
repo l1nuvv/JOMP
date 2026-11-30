@@ -157,3 +157,5 @@ The owner supplied `Newspaper Static Foley Rummage.wav`, `A4 Printing Paper Ratt
 ## M2-ART-003 — следы у дверной ручки
 
 Две авторские маски, `Door contact wear.png` и `Plaster adhesive trace.png` в `Art/Integrated`, используют зерно уже включённой текстуры Painted Plaster Wall от Amal Kumar (Poly Haven, CC0). Матовые материалы URP нанесены на створку и на штукатурку справа от рамы.
+
+В `MainRoute` эти же маски используют отдельные варианты материалов с подстроенными тоном, непрозрачностью и шероховатостью.
