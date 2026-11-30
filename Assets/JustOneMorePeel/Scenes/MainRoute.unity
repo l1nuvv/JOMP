@@ -16924,10 +16924,10 @@ Light:
   serializedVersion: 13
   m_Type: 0
   m_Color: {r: 1, g: 0.94, b: 0.84, a: 1}
-  m_Intensity: 4.85
+  m_Intensity: 8
   m_Range: 6.1
-  m_SpotAngle: 82
-  m_InnerSpotAngle: 41
+  m_SpotAngle: 66
+  m_InnerSpotAngle: 40
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 2
@@ -28017,7 +28017,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1624615862}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalRotation: {x: 0.33534342, y: 0.3689021, z: -0.1447401, w: 0.85469663}
   m_LocalPosition: {x: 0, y: 2.83, z: 15.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -28033,12 +28033,12 @@ Light:
   m_GameObject: {fileID: 1624615862}
   m_Enabled: 1
   serializedVersion: 13
-  m_Type: 2
+  m_Type: 0
   m_Color: {r: 1, g: 0.91, b: 0.79, a: 1}
-  m_Intensity: 2.2
+  m_Intensity: 4.65
   m_Range: 7
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.80208
+  m_SpotAngle: 74
+  m_InnerSpotAngle: 44
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
