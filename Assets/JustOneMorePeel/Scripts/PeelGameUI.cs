@@ -533,6 +533,14 @@ namespace JustOneMorePeel
             if(ShopOffer(y,index,label,bundle,session.PaperCapacityPrice,owned:max))BuyPaperCapacity();
         }
 
+        readonly GUIContent hudTextMeasure = new GUIContent();
+
+        GUIContent HudText(string value)
+        {
+            hudTextMeasure.text=value;
+            return hudTextMeasure;
+        }
+
         void DrawPlayingHud(float w,float h)
         {
             bool ru=Settings.Language==PeelLanguage.Russian;
@@ -574,12 +582,12 @@ namespace JustOneMorePeel
                     : complete && !pavilion ? T(PeelText.PlayTime)+" "+FormatPlayTime()
                     : review ? (ru ? "Осмотр маршрута" : "Route review")
                     : (door ? (ru ? "На двери" : "On the door") : T(PeelText.RemainingPosters))+"  "+remaining;
-                float contentWidth=hudPrimary.CalcSize(new GUIContent(objective)).x;
-                if(showSummary)contentWidth=Mathf.Max(contentWidth,hudLabel.CalcSize(new GUIContent(label)).x);
+                float contentWidth=hudPrimary.CalcSize(HudText(objective)).x;
+                if(showSummary)contentWidth=Mathf.Max(contentWidth,hudLabel.CalcSize(HudText(label)).x);
                 float width=Mathf.Clamp(contentWidth+2*HudPadding,228f,464f);
                 float innerWidth=width-2*HudPadding;
-                float height=hudPrimary.CalcHeight(new GUIContent(objective),innerWidth);
-                float labelHeight=hudLabel.CalcHeight(new GUIContent(label),innerWidth);
+                float height=hudPrimary.CalcHeight(HudText(objective),innerWidth);
+                float labelHeight=hudLabel.CalcHeight(HudText(label),innerWidth);
                 Rect panel=new Rect(HudInset,HudInset,width,2*HudPadding+height+labelHeight+4f);
                 Panel(panel);
                 if(showSummary)Fill(new Rect(panel.x+6f,panel.y+HudPadding,3f,height),Amber,1.5f);
@@ -600,7 +608,7 @@ namespace JustOneMorePeel
             string hint=PlayingHint(ru,complete,door,bundleFull);
             if(hint.Length==0)return;
 
-            var content=new GUIContent(hint);
+            var content=HudText(hint);
             float widthWithPadding=Mathf.Min(620f,hudHint.CalcSize(content).x+2*HudPadding);
             float hintHeight=hudHint.CalcHeight(content,widthWithPadding-2*HudPadding);
             float hintX=(w-widthWithPadding)*.5f, hintY=h-HudInset-hintHeight-20f;
@@ -651,7 +659,7 @@ namespace JustOneMorePeel
 
         void DrawGuidanceLabel(string label,float x,float y,float maxWidth,float opacity=1f)
         {
-            var content=new GUIContent(label);
+            var content=HudText(label);
             float width=Mathf.Min(maxWidth,hudPrimary.CalcSize(content).x+2*HudPadding);
             float height=hudPrimary.CalcHeight(content,width-2*HudPadding);
             Rect box=new Rect(x-width*.5f,y-height*.5f-6f,width,height+12f);
@@ -706,7 +714,7 @@ namespace JustOneMorePeel
                     : "Backup loaded. Recent progress may have been lost.";
             else return;
 
-            var content=new GUIContent(message);
+            var content=HudText(message);
             float width=Mathf.Min(464f,hudLabel.CalcSize(content).x+2*HudPadding);
             float height=hudLabel.CalcHeight(content,width-2*HudPadding);
             Panel(new Rect(HudInset,y,width,height+20f));
@@ -765,13 +773,13 @@ namespace JustOneMorePeel
             else if((pavilion || (routePrototype && routePrototype.IsMainRoute)) && toolLevel>0)
                 detail=ru ? "1 — Шпатель   3 — Карта" : "1 — Scraper   3 — Card";
 
-            float statusWidth=Mathf.Max(hudLabel.CalcSize(new GUIContent(balance)).x,hudLabel.CalcSize(new GUIContent(detail)).x);
-            float contentWidth=Mathf.Max(hudPrimary.CalcSize(new GUIContent(label)).x,statusWidth);
+            float statusWidth=Mathf.Max(hudLabel.CalcSize(HudText(balance)).x,hudLabel.CalcSize(HudText(detail)).x);
+            float contentWidth=Mathf.Max(hudPrimary.CalcSize(HudText(label)).x,statusWidth);
             float width=Mathf.Clamp(contentWidth+2*HudPadding,148f,254f), innerWidth=width-2*HudPadding;
             float x=w-HudInset-width, y=HudInset;
-            float labelHeight=hudPrimary.CalcHeight(new GUIContent(label),innerWidth);
-            float balanceHeight=hudLabel.CalcHeight(new GUIContent(balance),innerWidth);
-            float detailHeight=detail.Length>0 ? hudLabel.CalcHeight(new GUIContent(detail),innerWidth) : 0f;
+            float labelHeight=hudPrimary.CalcHeight(HudText(label),innerWidth);
+            float balanceHeight=hudLabel.CalcHeight(HudText(balance),innerWidth);
+            float detailHeight=detail.Length>0 ? hudLabel.CalcHeight(HudText(detail),innerWidth) : 0f;
             float balanceY=y+HudPadding+labelHeight+4f;
             float detailY=balanceY+balanceHeight+4f;
             Panel(new Rect(x,y,width,(detailHeight>0f ? detailY+detailHeight : balanceY+balanceHeight)-y+HudPadding));
