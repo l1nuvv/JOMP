@@ -60,6 +60,9 @@ namespace JustOneMorePeel
         public int UpgradeCost => PeelProgressionController.UpgradeCost(toolLevel);
         public int activeTool;
         internal bool ArchiveIssueSlice => archiveIssueSlice;
+        bool ArchiveIssueAddressFound => archiveIssueAddress && archiveIssueAddress.ClearedPosters>0;
+        internal bool ShouldGuideToArchiveShelf => ArchiveIssueAddressFound && archiveIssueShelfLabel &&
+            player.transform.position.z<archiveIssueShelfLabel.transform.position.z-1.25f;
         internal bool SteamAvailable => paperCollectionTrial ? trialScraperOwned : archiveIssueSlice || steamUnlocked;
         internal const int CardToolSlot=2;
         internal int EquippedToolLevel => activeTool==CardToolSlot ? 0 : toolLevel;
@@ -127,7 +130,7 @@ namespace JustOneMorePeel
         bool IPeelGameUIState.SteamExpanded => steamExpanded;
         bool IPeelGameUIState.WorldSession => worldSession;
         bool IPeelGameUIState.ArchiveIssueSlice => archiveIssueSlice;
-        bool IPeelGameUIState.ArchiveIssueAddressFound => archiveIssueAddress && archiveIssueAddress.ClearedPosters>0;
+        bool IPeelGameUIState.ArchiveIssueAddressFound => ArchiveIssueAddressFound;
         bool IPeelGameUIState.PaperCollectionActive => PaperCollectionActive;
         int IPeelGameUIState.CollectedItems => CollectedItems;
         int IPeelGameUIState.PaperCapacity => PaperCapacity;

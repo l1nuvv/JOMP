@@ -103,6 +103,9 @@ namespace JustOneMorePeel
                         : (ru ? "Бирка на двери архива: «Проверить защёлку». Сними листы в подвале."
                             : "Archive door tag: “Check latch.” Clear the basement notices.");
                 }
+                if(mainRoute && game.ShouldGuideToArchiveShelf)
+                    return ru ? "Талон выдачи · полка Б справа за сортировочным столом"
+                        : "Loan slip · shelf B on the right, past the sorting table";
                 return ru ? "Сними листы в архиве. На дальней стене остался ответ по заявке №17."
                     : "Clear the archive notices. The reply to job 17 is on the far wall.";
             }
