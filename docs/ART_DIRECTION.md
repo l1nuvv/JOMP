@@ -16,6 +16,15 @@ Composition should feel intentional: older notices underneath newer ones, local 
 - Для плакатов сначала определи назначение объявления, формат, содержание и порядок перекрытий. Собери один участок стены с разными форматами, видимыми краями старых слоёв и остатками бумаги. Сверь его с игровой камеры в RU и EN до расширения на другие участки.
 - Для двора, подвала и архива подбирай готовые предметы под конкретное место и функцию. Начинай с имеющихся кандидатов. Проверяй масштаб, материалы и коллизии в сцене, включая доступ к бумаге и проход по маршруту. Сведения о выбранных файлах и лицензиях внеси в [ASSET_SOURCES](ASSET_SOURCES.md).
 
+## Архив как образец для новых участков
+
+Для построения маршрутов Codex выбрал выдачу, сортировку и хранение из `MainRoute`. Финальную художественную оценку владелец ещё не проводил. [Решение и кадры](development/JOMP_NEXT_TASKS.md#arch-007)
+
+- С порога покажи рабочую кромку и дальнейший проход. Подведи игрока сбоку от прохода, чтобы рабочая позиция и мебель оставляли место вернуться к основному маршруту.
+- Различай задачи формой листа. У выдачи узкий лист рядом с планкой выигрывает от бокового жеста шпателем, широкий доступен для прямого захвата, оба можно снять картой.
+- Связывай нижний слой с физическим ориентиром. Талон и табличка называют полку одинаково в RU/EN. Ориентир читается с последнего рабочего места, а цель смены восстанавливается после продолжения.
+- Сосредоточь свет на том, с чем игрок работает. Матовый планшет оттеняет бумагу, отдельное пятно выделяет стол и табличку. Предметы ставь на видимую опору и сверяй с игровой камеры с порога и с рабочей позиции.
+
 ## Current integrated pass / owner feedback — 2026-10-28
 The first pass introduced ten notice compositions in English and Russian, CC0 cart/plaster and three distinct Blender-authored tool views (card, scraper, steam). The current notice catalogue has since expanded to thirty, inspected in actual MainCamera RU/EN close views and a wall overview; contact sheets are `SourceArt/StreetRevision/notice-30-{ru,en}.jpg`. Different formats retain source proportions inside the former sheet footprint, preserving stack placement. The decorative bench remains removed. The earlier state was accepted for this stage; the new thirty-design pass awaits owner visual review. Source paths and rights are in ASSET_SOURCES.
 The owner rejected the distant incidental cat photograph and the shared visual grammar across film/concert/service notices. The revision uses a close-up cat, a photographic mixed-case serif film poster, handwritten/typewritten band flyer, plain Times office shoe-repair printout, laser-printed electrician card, handwritten neighbour notes and an older landscape film programme. Different fonts alone are insufficient: document structure, density, case, alignment, printing origin and ageing should differ.
