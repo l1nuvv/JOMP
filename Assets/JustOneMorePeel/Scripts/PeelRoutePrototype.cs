@@ -12,6 +12,8 @@ namespace JustOneMorePeel
         [SerializeField] PeelPosterStack[] doorPosters;
         [SerializeField] PeelPosterStack[] basement;
         [SerializeField] PeelPosterStack[] hall;
+        [SerializeField] PeelPosterStack archiveAuditReport, archiveReturnsLedger;
+        [SerializeField] Collider archiveReturnsBoard;
         [SerializeField] GameObject courtyardDoor;
         [SerializeField] GameObject basementDoor;
         [SerializeField] GameObject finalReveal;
@@ -31,7 +33,9 @@ namespace JustOneMorePeel
         Vector3 basementDoorClosedPosition;
         Coroutine basementDoorOpening;
         const float BasementDoorOpenDuration=.65f;
+        const float ArchiveAuditReach=2f;
         bool courtyardUnlocked, courtyardOpen, basementOpen, courtyardKnockHeard;
+        bool archiveAuditVerified;
         public bool Completed { get; private set; }
         public bool ReviewMode { get; private set; }
         public bool CourtyardDoorOpen => courtyardOpen;
@@ -64,6 +68,13 @@ namespace JustOneMorePeel
         internal bool IsOptionalCourtyardNotice(PeelPosterStack stack) => Array.IndexOf(optionalCourtyard,stack)>=0;
         internal Texture2D ArchiveNoteTexture => archiveClue ? archiveClue.CurrentTexture : null;
         internal bool CanReadArchiveNote() => Completed && !ReviewMode && archiveClue && archiveClue.CanRead(game.view);
+        bool ArchiveAuditEnabled => mainRoute && archiveAuditReport && archiveReturnsLedger && archiveReturnsBoard;
+        bool ReportExposed => archiveAuditReport.ClearedPosters>=2;
+        bool LedgerExposed => archiveReturnsLedger.ClearedPosters>=1;
+        bool CanVerifyArchiveAudit => ArchiveAuditEnabled && !ReviewMode && !archiveAuditVerified &&
+            Left(hall)==0 && ReportExposed && LedgerExposed;
+        internal PeelArchiveAuditState ArchiveAuditState => !ArchiveAuditEnabled ? PeelArchiveAuditState.Legacy
+            : archiveAuditVerified ? PeelArchiveAuditState.Verified : PeelArchiveAuditState.Pending;
         public string Objective
         {
             get
@@ -103,6 +114,16 @@ namespace JustOneMorePeel
                         : (ru ? "Бирка на двери архива: «Проверить защёлку». Сними листы в подвале."
                             : "Archive door tag: “Check latch.” Clear the basement notices.");
                 }
+                if(ArchiveAuditEnabled && !archiveAuditVerified && Left(hall)==0)
+                {
+                    if(!ReportExposed)
+                        return ru ? "Раскрой акт сверки за западным стеллажом слева по ходу к дальней стене."
+                            : "Uncover the file check behind the left-hand shelves on the way to the far wall.";
+                    if(!LedgerExposed)
+                        return ru ? "Акт дела №17 · сними инструкцию с журнала на полке Б."
+                            : "File 17 · peel the instructions off the ledger at Shelf B.";
+                    return ru ? "Сверь дело №17 у журнала на полке Б · E" : "Check file 17 against the ledger at Shelf B · E";
+                }
                 if(mainRoute && game.ShouldGuideToArchiveShelf)
                     return ru ? "Талон выдачи · полка Б справа за сортировочным столом"
                         : "Loan slip · shelf B on the right, past the sorting table";
@@ -138,13 +159,28 @@ namespace JustOneMorePeel
             RefreshCourtyardLever();
             Physics.SyncTransforms();
         }
-        internal void RestoreProgress(bool firstDoorOpen)
+        internal bool MatchesArchiveAuditHit(RaycastHit hit) =>
+            CanVerifyArchiveAudit && hit.collider && hit.distance<=ArchiveAuditReach &&
+            (hit.collider==archiveReturnsBoard || hit.collider.transform.IsChildOf(archiveReturnsLedger.transform));
+        internal bool TryVerifyArchiveAudit()
+        {
+            if(!CanVerifyArchiveAudit || !game.view ||
+                !Physics.Raycast(game.view.transform.position,game.view.transform.forward,out var hit,ArchiveAuditReach) ||
+                !MatchesArchiveAuditHit(hit))return false;
+            archiveAuditVerified=true;
+            CompleteArchiveIfReady();
+            game.SaveWorld();
+            return true;
+        }
+        internal void RestoreProgress(PeelWorldSave data)
         {
             courtyardUnlocked=Left(CourtyardGoal)==0;
-            if(firstDoorOpen && courtyardUnlocked && !courtyardOpen)OpenCourtyardDoor();
+            if(data.firstDoorOpen && courtyardUnlocked && !courtyardOpen)OpenCourtyardDoor();
             else RefreshCourtyardLever();
             SetBasementDoorOpen(Left(basement)==0,false);
-            Completed=Left(hall)==0;
+            archiveAuditVerified=data.archiveAudit==PeelArchiveAuditState.Verified ||
+                (data.archiveAudit==PeelArchiveAuditState.Legacy && Left(hall)==0);
+            Completed=ArchiveReady;
             finalReveal.SetActive(Completed);
             Physics.SyncTransforms();
         }
@@ -184,7 +220,7 @@ namespace JustOneMorePeel
                 var saved=Array.Find(data.stacks,item=>item.id==stack.PersistentId);
                 if(saved==null || saved.cleared!=stack.PosterCount)return false;
             }
-            return true;
+            return !ArchiveAuditEnabled || data.archiveAudit!=PeelArchiveAuditState.Pending;
         }
         internal bool CanRestoreProgress(PeelWorldSave data)
         {
@@ -421,7 +457,12 @@ namespace JustOneMorePeel
                 RefreshCourtyardLever();
             }
             if(!basementOpen && Left(basement)==0)SetBasementDoorOpen(true,true);
-            if(!Completed && Left(hall)==0)
+            CompleteArchiveIfReady();
+        }
+        bool ArchiveReady => Left(hall)==0 && (!ArchiveAuditEnabled || archiveAuditVerified);
+        void CompleteArchiveIfReady()
+        {
+            if(!Completed && ArchiveReady)
             {
                 Completed=true;
                 finalReveal.SetActive(true);

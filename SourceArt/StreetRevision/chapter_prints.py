@@ -129,10 +129,10 @@ def audit_report(ru):
     d = ImageDraw.Draw(sheet)
     title, register, flag, observed, copy, note = (
         ("Акт сверки", "ФОНД 04  /  ДЕЛО 17 / Б", "14.X   ·   НОЧНАЯ СМЕНА",
-         "Афиша на стекле изнутри.", "Дубликат не выдавался.", "В журнале одна запись.")
+         "Афиша на стекле изнутри.", "Дубликат не выдавался.", "К журналу на полке Б.")
         if ru else
         ("File check", "FONDS 04  /  FILE 17 / B", "14 OCT   ·   NIGHT SHIFT",
-         "Poster inside the glass.", "No duplicate issued.", "One entry in the ledger.")
+         "Poster inside the glass.", "No duplicate issued.", "Check the ledger at Shelf B.")
     )
     d.rectangle((0, 0, 18, 896), fill=RED)
     line(d, (52, 56), register, FONTS/"courbd.ttf", 32, RED, 538)

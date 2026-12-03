@@ -795,6 +795,7 @@ namespace JustOneMorePeel
             switch(session.InteractionHint())
             {
                 case PeelInteractionHint.ArchiveNote: return T(PeelText.ReadArchiveNote);
+                case PeelInteractionHint.ArchiveAudit: return ru ? "E — Сверить дело с журналом" : "E — Check the file against the ledger";
                 case PeelInteractionHint.Door: return ru ? "E — Открыть дверь" : "E — Open door";
                 case PeelInteractionHint.BasementLight:
                     return basementLight.SwitchIsOn ? (ru ? "E — Выключить свет" : "E — Switch off light")

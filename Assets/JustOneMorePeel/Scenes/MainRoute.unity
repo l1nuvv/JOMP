@@ -10238,6 +10238,9 @@ MonoBehaviour:
   archiveRevealLamp: {fileID: 1333216967}
   passageLettering: {fileID: 2100000, guid: 0dfdf8d6fb15a4349b640bc48b7765da, type: 2}
   basementGlass: {fileID: 112012394}
+  archiveAuditReport: {fileID: 1291478350}
+  archiveReturnsLedger: {fileID: 256269112}
+  archiveReturnsBoard: {fileID: 1484133380}
   mainRoute: 1
   basementEntryZ: 3.35
   archiveEntryZ: 16.65

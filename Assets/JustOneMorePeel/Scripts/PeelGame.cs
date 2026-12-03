@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace JustOneMorePeel
 {
     public enum PeelScreen { Intro, Playing, Paused, Shop, Settings, ConfirmRestart, ReadingArchiveNote, ReadingHubCabinet }
-    internal enum PeelInteractionHint { None, ArchiveNote, Door, BasementLight, PavilionLight, Cabinet, DropOff, Shop }
+    internal enum PeelInteractionHint { None, ArchiveNote, Door, BasementLight, PavilionLight, Cabinet, DropOff, Shop, ArchiveAudit }
 
     [RequireComponent(typeof(PeelSettings))]
     public class PeelGame : MonoBehaviour, IPeelGameUIState
@@ -285,6 +285,7 @@ namespace JustOneMorePeel
                 }
                 if(keyboard.eKey.wasPressedThisFrame && routePrototype && routePrototype.CanReadArchiveNote())
                 {SetScreen(PeelScreen.ReadingArchiveNote);return;}
+                if(keyboard.eKey.wasPressedThisFrame && routePrototype && routePrototype.TryVerifyArchiveAudit())return;
                 if(keyboard.eKey.wasPressedThisFrame && routePrototype && routePrototype.TryOpenDoor())return;
                 if(keyboard.eKey.wasPressedThisFrame && basementLight && basementLight.TryToggle())return;
                 if(keyboard.eKey.wasPressedThisFrame && TryLightPavilion())return;
@@ -520,6 +521,7 @@ namespace JustOneMorePeel
             if(!view || !player || !Physics.Raycast(view.transform.position,view.transform.forward,out var hit,distance))
                 return PeelInteractionHint.None;
             if(routePrototype && routePrototype.MatchesDoorHit(hit))return PeelInteractionHint.Door;
+            if(routePrototype && routePrototype.MatchesArchiveAuditHit(hit))return PeelInteractionHint.ArchiveAudit;
             if(basementLight && basementLight.MatchesSwitchHit(hit))return PeelInteractionHint.BasementLight;
             if(pavilion && pavilion.MatchesSwitchHit(hit,TotalPosters-ClearedPosters))return PeelInteractionHint.PavilionLight;
             if(noticeCabinet?.MatchesHit(hit)==true)return PeelInteractionHint.Cabinet;

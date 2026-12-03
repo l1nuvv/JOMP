@@ -5,6 +5,8 @@ using UnityEngine;
 
 namespace JustOneMorePeel
 {
+    public enum PeelArchiveAuditState { Legacy, Pending, Verified }
+
     [Serializable] public sealed class PeelStackSave
     {
         public string id;
@@ -38,6 +40,7 @@ namespace JustOneMorePeel
         public int money, toolLevel, activeTool;
         public bool steamUnlocked, steamExpanded, firstDoorOpen, lightOn;
         public bool basementGlassSeen;
+        public PeelArchiveAuditState archiveAudit;
         public float elapsed;
         public bool hasLookPitch;
         public float lookPitch;
@@ -60,6 +63,8 @@ namespace JustOneMorePeel
             if(save==null || (save.version!=CurrentVersion && save.version!=AuthoredLayoutVersion &&
                 !(scene==PavilionHubScene && save.version==PavilionHubLayoutVersion)) || save.scene!=scene || save.stacks==null ||
                 save.money<0 || save.toolLevel<0 || save.toolLevel>3 || save.activeTool<0 || save.activeTool>PeelGame.CardToolSlot ||
+                (save.archiveAudit!=PeelArchiveAuditState.Legacy && (scene!=MainRouteScene ||
+                    (save.archiveAudit!=PeelArchiveAuditState.Pending && save.archiveAudit!=PeelArchiveAuditState.Verified))) ||
                 (save.activeTool==PeelGame.CardToolSlot && ((scene!=MainRouteScene && !pavilion) || save.toolLevel==0)) ||
                 (save.steamUnlocked && save.toolLevel==0) || (save.steamExpanded && !save.steamUnlocked) ||
                 (archive && (save.toolLevel>1 || save.steamUnlocked)) ||
