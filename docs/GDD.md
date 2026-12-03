@@ -1,28 +1,41 @@
-# Just One More Peel — working design
-Current `ThreeAreaPrototype` has 250 courtyard posters, 104 basement posters in seven stacks and 96 in the final hall. The HUD counts remaining posters in the current area; a prototype world autosave is implemented. The older two-area experiment is separate. See ROADMAP for verification and open human review.
-Status: this file describes the implemented prototype rules. Future product proposals and the owner's latest 60–120 minute human-playthrough requirement are in [MASTER_DEVELOPMENT_PLAN](MASTER_DEVELOPMENT_PLAN.md). Multiple compact locations are now part of planning; their themes, transition conditions and depth changes are not approved implementation rules yet.
+# Just One More Peel — игровой цикл и прогрессия
 
-## Intent
-A tactile first-person game about removing layered street notices. The owner's intended unit is a poster: a starter tool tears strips, a scraper removes a whole sheet, steam softens glue across nearby sheets. The physical overlapping-paper courtyard remains the current setting; locality and marketing direction are not final art acceptance.
-## Current loop
-Look at reachable paper → hold LMB → remove paper and continue on the next reachable visible target → earn money → look at the tool cart within 2.5m → E to buy tools → uncover deeper posters and eventually the wall.
-The HUD briefly shows the money awarded by a removal, combining payments made in the same frame. This feedback remains a candidate for owner playtest.
-In `MainRoute`, signs above the service door, cart and light switch point to the current action. A purchase notice appears at the affordability threshold. After buying the scraper, 1 selects it, 3 returns to the card, and 2 selects steam once purchased.
-Holding LMB can start another grip after the previous one finishes. The raycast is repeated for each grip; camera look is freed between grips. Menu transitions and tool changes still require releasing LMB before peeling resumes.
-## Implemented progression
-- Start with an expired plastic membership card. One grip removes one of four strips. Rate .4/s (2.5 seconds per strip; provisional after owner feedback). Mouse motion gives no bonus.
-- First scraper costs $25. A grip now captures every remaining part of the current poster, including a sheet partly torn with the card. An intact poster falls as one sheet. An experimental left/right mouse movement accelerates peeling; its feel awaits owner playtest.
-- Scraper sharpening costs $160 and $640. Scraper rates for levels 1/2/3 are .45/.55/.65 per second. Horizontal speed up to 1200 pixels/s adds up to 80% in either direction; vertical motion adds nothing. Bonus is based on pixels per second, not pixels per frame, and frame progress is capped to .1s.
-- Steam requires a scraper and costs $39 in the 26-sheet `MainRoute` shift and $480 in `ThreeAreaPrototype`. In the main shift, clearing six required courtyard sheets and the two-sheet Record Night stack pays for both tools before the descent. Skipping that stack makes steam affordable halfway through the basement. [Route timings](development/JOMP_NEXT_TASKS.md#m4-eco-001)
-- Steam has a base rate of 1.08/s and captures up to three nearby visible front posters within 1.5m of the aimed stack, subject to reach and occlusion. While holding LMB, clockwise mouse motion raises steam speed by up to 80%. Sharpening applies only to the scraper. Keys 1/2 select scraper/card or steam.
-- Experimental wider steam costs $800 after buying steam. It expands the search radius to 2.5m and the limit to five visible, reachable front posters; occlusion still applies. The price and pacing are provisional.
-- $2 per strip, $8 for a complete fresh poster. Previously paid strips do not pay again when finishing a partly peeled poster.
-These are prototype pacing values and still need owner playtesting.
-## Depth and completion
-The current top poster must be completely removed before the underlying sheet becomes interactive. Every grip ends before advancing buffers. The shift follows the required objectives through the courtyard, basement and archive. Side notices in the courtyard have a separate remaining count and can be cleared before or after finishing the route.
-Stacks reuse two four-strip interactive buffers and a combined mesh for deeper sheets. The earlier 19 × 128 layout was a depth experiment. See [ARCHITECTURE](ARCHITECTURE.md) for the implementation and [PERFORMANCE](PERFORMANCE.md) for the separate stress scene.
-## Language and settings
-English is the default. English/Russian can be selected from Settings on the intro and pause screens. Menus, hints, wall text and paired notice designs switch together. Sound volume and look sensitivity are adjustable. Preferences persist locally. The main route also autosaves shift progress in a separate file, including partial poster progress, purchases and route state. See [ARCHITECTURE](ARCHITECTURE.md#known-debt) for save compatibility.
-## Owner decisions and limits
-The decorative bench was removed at the owner's request. The owner explicitly asked for a meaningful change from beginner strips to whole posters and then steam, with thousands of posters rather than the earlier 38-sheet slice.
-The product target is 1–2 hours of human play. The [master plan](MASTER_DEVELOPMENT_PLAN.md) documents release proposals and the [roadmap](ROADMAP.md) records implementation and owner acceptance, including open questions on artwork and pacing.
+**Рабочая смена — MainRoute.** Заявка №17 ведёт через двор, подвал и архив. Продуктовая постановка владельца — большая зона, в которой вся бумага скрывает одну общую цель. Витрина с росписью остаётся кандидатом. Короткая смена позволяет испытать взаимодействие перед переносом на большую поверхность. [Выбор итерации](development/JOMP_DEVELOPMENT_ROADMAP.md#выбор-игровой-пробы)
+
+## Действие, место, эпизод, смена
+
+- **Один захват.** Контур отмечает доступный верхний лист под прицелом. Удержание ЛКМ фиксирует взгляд, кромка гнётся, звук тянется до отрыва, кусок падает. Карта убирает одну из четырёх полос. Прореха показывает сделанную работу. Нижний лист становится рабочим после последней полосы. Удержание продолжает работу по новому лучу. После меню или смены инструмента ЛКМ надо отпустить.
+- **Одно место.** От тележки видны дверь и дворовой планшет. Можно дочистить дверь, свернуть к записке дежурного или раньше заработать на инструмент. У планки боковой жест шпателем выгоднее, чем на широком листе рядом. В архиве выбор позиции перед сортировкой позволяет захватить три соседние стопки паром. [Двор](development/JOMP_NEXT_TASKS.md#main-016) · [Сортировка](development/JOMP_NEXT_TASKS.md#main-006)
+- **Эпизод.** Снятие просьбы у ручки открывает афишу, свет в подвале позволяет увидеть фигуру с тем же рисунком, записка М. даёт второе свидетельство. В архиве открытый акт меняет следующее действие игрока: надо обойти стеллаж, раскрыть журнал на полке Б и сверить по E. Это два уже работающих способа связать места — через узнавание и через конкретное поручение. [Стекло](development/JOMP_NEXT_TASKS.md#nw-101105) · [Сверка](development/JOMP_NEXT_TASKS.md#main-014)
+- **Смена.** Шесть листов на двери → E на ручке → свет и четыре листа рабочего планшета → открытая створка → десять листов выдачи и сортировки → сверка → записка. Акт можно открыть заранее после двух листов сверху, журнал после одного. Сверка доступна после зачистки обязательных стопок архива. Боковые объявления двора дают деньги и повод отклониться. Мистика и факультативные находки не входят в счётчик обязательных листов.
+
+<a id="implemented-progression"></a>
+
+## Экономика действующих сцен
+
+Чистый старт четырёх сцен — $0, карта, без покупок. В обычном магазине шпатель стоит $25. Заточки последовательно стоят $160 и $640. Пар требует купленного шпателя, расширение пара за $800 требует базового пара. Цены из кода задают ассортимент. Достижимость зависит от объёма конкретной смены. Магазин открывается с позиции, откуда луч до тележки не длиннее 2,5 м.
+
+| Сцена | Рабочая поверхность и результат | Когда приходят деньги и на что хватает |
+| --- | --- | --- |
+| MainRoute | 16 стопок, 33 листа в файле сцены. Из них 6 + 4 + 10 в обязательных группах, ещё три верхних листа надо снять для архивной сверки в новой смене. Восемь листов бокового двора и два нижних архивных документа можно оставить. | Сразу за отрыв. Шпатель $25, пар $39. После 13 любых полос есть $26. Шесть дверных листов дают $48, после шпателя остаётся $23. Ещё два листа во дворе или подвале дают недостающие $16. Из подвала за покупкой надо вернуться. |
+| ThreeAreaPrototype | Дверь среди плотной дворовой стены, затем длинные серии в подвале и зале. По привязкам маршрута 250 / 208 / 192 обязательных листа. Боковой двор можно пропустить. | Оплата сразу. Пар $480 по умолчанию. Длинная смена допускает поздние покупки и служит пробой масштаба. |
+| PavilionMural | 115 листов в 68 стопках четырёх пролётов скрывают одну роспись. Последний лист позволяет включить подсветку. | Оплата сразу. В MAIN-012 шпатель куплен в первом пролёте, пар за $480 в третьем. После покупки оставался 51 лист. [Замер](development/JOMP_NEXT_TASKS.md#main-012) |
+| PavilionHub | Та же витрина, приёмная и местный автомат у дальнего помоста. Шкаф показывает открытые оттиски, редкие лежат глубже. | Отрыв пополняет пачку. Сдача по E выплачивает накопленную сумму и освобождает места. Старт 5 мест, расширения до 10/15/20 стоят $10/$20/$30. Пар $480. Три полные стартовые пачки полос дают $30. Оба пункта сдачи действуют. [Проверка](development/JOMP_NEXT_TASKS.md#hub-101) |
+
+Каждая ещё не оплаченная полоса стоит $2, целый свежий лист $8. После полосы картой остаток под шпателем даёт $6. В режиме сбора один остаток, как и один целый лист или отдельная полоса, занимает одно место. Полная пачка останавливает захват, свободная вместимость ограничивает группу пара. Отдельная проба ECO в архивном блокинге и временный опыт со сдачей в MainRoute описаны в [ECO-101–107](development/JOMP_NEXT_TASKS.md#eco-107). Штатная смена MainRoute платит сразу.
+
+**Что покупает игрок.** При базовой скорости карты 0,4/с полоса требует 2,5 с удержания. Шпатель поднимает целый лист или его остаток, скорость отрыва 0,45/0,55/0,65 в секунду. Поперечное движение до 1200 пикселей/с прибавляет до 80%, на точных местах действует дополнительный множитель до ×3. Пар при 1,08/с берёт до трёх видимых фронтов в радиусе 1,5 м, круг по часовой стрелке ускоряет его до 80%. Расширение даёт до пяти фронтов в 2,5 м. Луч и доступность каждой цели сохраняют значение. В MainRoute после покупки 1 выбирает шпатель, 2 — купленный пар, 3 возвращает карту. [Обработка ввода](../Assets/JustOneMorePeel/Scripts/PeelGame.cs) · [Захват](../Assets/JustOneMorePeel/Scripts/PeelInteractionController.cs) · [Выплаты и покупки](../Assets/JustOneMorePeel/Scripts/PeelProgressionController.cs)
+
+**Выбор по ходу смены.** Первые $25 можно набрать у двери или на боковой бумаге. Шпатель избавляет от четырёх захватов, пар делает выгодным фронт сортировки. Заточка повышает скорость без нового способа доступа. При полном снятии нынешних 33 листов выручка $264. Вторая заточка и широкий пар здесь недостижимы. Трата на заточку может отложить пар, но задачи двери и сверки допускают карту. В поздней части повод работать даёт содержание акта и переход к полке Б. Новая пачка со сдачей в коротком подвале добавила бы обратный поход за те же четыре обязательных листа.
+
+## Проба у стекла
+
+**Предложение Codex, MAIN-017.** Единственный новый верхний лист закрывает боковой обзор. Пробуем дать карте самостоятельную ценность и после покупки шпателя: одной выбранной полосы достаточно, чтобы увидеть след за стеклом, остальные можно оставить. Шпатель открывает весь обзор одним захватом. Пар годится для широкой работы напротив, одиночная боковая цель особой выгоды ему не даёт. Отступить для сравнения двух планов можно бесплатно. Среди наград важна возможность решить «я уже увидел достаточно».
+
+Сохраняем действующие ставки для пробы. Полоса даёт $2, остаток — ещё $6, осмотр следа и повторный визит — $0. От получения денег, инструмента, дворовой отметки или прочтения не зависит створка. Последствие отрыва выводится из сохранённых полос конкретной стопки со стабильным идентификатором и из существующего состояния стекла. Переключение языка меняет надпись на рамке. Законченная старая смена сохраняет свой финал.
+
+Проверка выбора: при пустом кошельке пройти от света до архива с картой и пропустить боковую работу. Затем в отдельном слоте открыть только нужную полосу, сравнить рисунок, загрузить и закончить остаток шпателем. Учесть порядок, добровольную остановку, сумму и возвраты к тележке. Если игрок видит оба плана и уходит после полосы, выбор сработал. Если он дочищает из-за неразборчивого рисунка или опасения заблокировать дверь, сначала менять кадр или ориентир. Изменение цен имеет смысл обсуждать после наблюдения за выбором у читаемой поверхности.
+
+## Язык, сохранения и решения владельца
+
+Английский по умолчанию, русский выбирается в настройках. Язык, громкость и чувствительность доступны из вступительного меню и паузы. Параметры ввода и звука сохраняются локально. Смена сохраняет снятые полосы, покупки и состояние маршрута. Цель владельца для развёрнутой игры — 1–2 часа человеческой игры. Один ручной проход старой короткой смены и программные замеры отдельных участков имеют собственные границы. Владелец одобрил направление перекрывающейся бумаги, запросил переход от полос к целым листам и массовой работе и убрал декоративную скамью. Художественная оценка нынешних моделей и новых плакатов открыта. [Плейтесты](PLAYTEST.md#pr-06--ручной-замер-mainroute) · [Арт-направление](ART_DIRECTION.md)

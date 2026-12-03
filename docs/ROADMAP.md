@@ -10,7 +10,7 @@
 
 **MAIN-016 · DONE по решению Codex.** Между тележкой и дверью появились узкая стопка у планки и широкая со свободной кромкой. Под узким листом находится отметка дежурного «Ключ сдан» на RU/EN. Проверены оба инструмента и продолжение. [Кадры и проверка](development/JOMP_NEXT_TASKS.md#main-016)
 
-**MAIN-017 · READY (GPT-6.2 Sol · High).** Добавить боковое рабочее место в подвале после включения света. Связать найденный лист с эпизодом у стекла и проверить возврат к створке архива и продолжение.
+**MAIN-017 · READY · P1 · GPT-6.2 Sol · High.** Следующая команда «далее» запускает первую играбельную пробу у стекла в MainRoute. После включения света игрок одной полосой открывает боковой обзор на оставленную афишу, решает, расширять ли его, и может вернуться к створке. Постановка подготовлена Codex, реализация впереди. Затем MAIN-018 — запись обхода, MAIN-019 — утренняя зарисовка М. [Карточки задач](development/JOMP_NEXT_TASKS.md#main-017) · [Почему выбран этот отрезок](development/JOMP_DEVELOPMENT_ROADMAP.md#выбор-игровой-пробы)
 
 ## Производственные итерации качества — 22 ноября 2026
 
@@ -187,6 +187,8 @@
 В D03 добавлено объединение неподвижных полос плаката. В повторных парных сериях Editor у двери медиана снизилась с 12,32–12,38 до 10,43–10,51 мс, при движении с 13,92–13,95 до 12,11–12,13 мс. Проверены сравнительные кадры и снятие всех 250 плакатов двери. D03 остаётся в работе. Следующая проверка — CPU/GPU в Player при одинаковом разрешении и анализ оставшихся проходов отрисовки. См. [PERFORMANCE](PERFORMANCE.md).
 
 ## Текущая работа
+
+Исторический срез от 19 ноября. Действующие задачи указаны в начале документа.
 
 **G-01, подсказка у тележки (19 ноября).** При наведении видны названия и цены покупок, на которые хватает денег. Подсветка тележки и оплата используют те же условия доступности.
 
@@ -663,7 +665,7 @@ Full-depth gameplay 21870 PASS / 0 FAIL; geometry/UV/full collision 31887 checks
 The original unsaved FirstShift scene was preserved; no build, archive, package, commit or publication. The next performance task is the controlled Player comparison described in the audit; existing product priorities and owner decisions below remain in force.
 
 ## Current status
-Playable FirstShift prototype with 19 overlapping poster stacks and 30 bilingual notice designs. Current scope is 2432 logical posters and a card → whole-poster scraper → multi-poster steam progression. Previous state/PTS was accepted by owner for this stage; this new notice pass awaits visual review.
+Historical FirstShift snapshot (October 2026). Playable prototype with 19 overlapping poster stacks and 30 bilingual notice designs. Current scope is 2432 logical posters and a card → whole-poster scraper → multi-poster steam progression. Previous state/PTS was accepted by owner for this stage; this new notice pass awaits visual review.
 ## Completed this iteration — 2026-10-28
 - Removed the decorative bench after owner feedback.
 - Added Settings before start and from pause: English/Russian, sound volume and mouse sensitivity. English default. Translates UI, hints, messages, wall writing and all ten notice designs; preferences persist.
