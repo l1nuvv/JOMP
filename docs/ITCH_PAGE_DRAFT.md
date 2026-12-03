@@ -33,7 +33,7 @@ A single-player first-person game for Windows x64. Play with mouse and keyboard 
 |---|---|
 | WASD и мышь | Движение и обзор |
 | Удерживать ЛКМ | Снимать бумагу |
-| E | Взаимодействовать с дверями, выключателем, тележкой и шкафом |
+| E | Взаимодействовать с дверями, выключателем, тележкой и шкафом. Открыть финальную записку |
 | 1 | Взять карту или купленный шпатель |
 | 2 | Взять отпариватель после покупки |
 | 3 | Вернуться к карте после покупки шпателя |
@@ -51,7 +51,7 @@ A single-player first-person game for Windows x64. Play with mouse and keyboard 
 |---|---|
 | WASD and mouse | Move and look |
 | Hold LMB | Peel paper |
-| E | Interact with doors, the light switch, the tool cart and the cabinet |
+| E | Interact with doors, the light switch, the tool cart and the cabinet. Read the final note |
 | 1 | Equip the card or the purchased scraper |
 | 2 | Equip the steamer after buying it |
 | 3 | Switch back to the card after buying the scraper |
@@ -78,7 +78,7 @@ If you run into a problem, leave a comment on the game page with the version you
 
 ## Перед публикацией
 
-- Черновик описывает `MainRoute`. В профиле Windows Standard сейчас включена `ThreeAreaPrototype`. Сопоставить сцену, имя EXE и кадры с комплектом RL-08 перед переносом на страницу. `Just One More Peel.exe` — имя в существующем обычном Player. Владелец выбрал комментарии на странице игры как канал обратной связи. Включить их при подготовке страницы.
+- Инструкция и управление сверены с обычным QA Player 0.1.0 для JOMP-09. `Just One More Peel.exe` версии 0.1.0 содержит `MainRoute`. Обложку, кадры, инструкции и итоговый состав ещё нужно сверить с комплектом RL-08. Владелец выбрал комментарии на странице игры как канал обратной связи. [Проверка Player](PLAYTEST.md#jomp-09--сквозная-проверка-mainroute)
 - В PR-06 записан ручной проход владельца `MainRoute` за 1:56,630 активного времени. Оценка времени нового игрока остаётся открытой. [Ручной замер](PLAYTEST.md#pr-06--ручной-замер-mainroute) JOMP-08 подтверждает диагностический замер 1080p на Ryzen 7 3700X / RTX 4060 Ti. Открыты минимум PR-05 и сквозной проход обычного Windows Player в JOMP-09. В тексте страницы пока нет числовых оценок времени и системных требований. [Проход](PLAYTEST.md#m8-qa-001--проверка-mainroute-перед-выпуском) · [Замеры](PERFORMANCE.md#jomp-08--mainroute-в-windows-player-30-ноября-2026)
-- До обновления атрибуции оба файла уведомлений в диагностическом Player JOMP-08 совпали по SHA-256 с исходниками. В `CREDITS.txt` добавлена PRISM 90. Состав и уведомления согласованной поставки проверить в RL-08, в том числе открытое уведомление для `libonigwrap.dll`. [Источник модели](https://www.innerscene.com/tools/library/3d-parts/prism-90-glass-vitrine-ac887367) · [Реестр](ASSET_SOURCES.md)
+- В обычном QA Player JOMP-09 `CREDITS.txt` и `THIRD_PARTY_NOTICES.txt` побайтно совпали с актуальными исходниками. В сборку попал `libonigwrap.dll` из `com.unity.collab-proxy` 2.13.6, что подтверждено совпадением SHA-256. Для выпуска остаются полная сверка состава и проверка уведомления для этого DLL. [Реестр](ASSET_SOURCES.md)
 - [Руководство itch.io по странице игры](https://itch.io/docs/creators/design) · [Критерии качества itch.io](https://itch.io/docs/creators/quality-guidelines)
