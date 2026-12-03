@@ -7,7 +7,7 @@ When the owner asks to complete a stage in one pass, or two to three at most, ca
 Prioritize developing the game. On routine «далее» requests, pick an actionable implementation item that changes the player experience or adds game content. After a change, use the smallest relevant compile check and one focused smoke check when needed. Avoid repeating verification already recorded for unchanged behavior. Run broader sweeps, benchmarks, or builds only when explicitly requested, required for the current deliverable, or warranted by a concrete regression.
 
 ## Purpose and authority
-3D first-person incremental game about removing layered street notices. One developer; free assets and tools only. Target: a compact playable release for itch.io. The owner likes the current overlapping-paper direction; models and poster variety remain unaccepted.
+3D first-person incremental game about removing layered street notices. One developer; free assets and tools only. Current priority: expand the playable game. Release planning, release builds, packaging, store-page preparation and publication are out of scope unless the owner explicitly reopens them. The owner likes the current overlapping-paper direction; models and poster variety remain unaccepted.
 Use [docs/ROADMAP.md](docs/ROADMAP.md) for the next task. Explicit owner decisions and observed project state govern implementation. Automated checks do not constitute human acceptance.
 
 ## Task routes
@@ -18,7 +18,6 @@ Use [docs/ROADMAP.md](docs/ROADMAP.md) for the next task. Explicit owner decisio
 - Models, posters, materials, sound: [ART_DIRECTION](docs/ART_DIRECTION.md) and [ASSET_SOURCES](docs/ASSET_SOURCES.md), then inspect existing assets.
 - Verification: [DEVELOPMENT](docs/DEVELOPMENT.md), [PLAYTEST](docs/PLAYTEST.md); performance claims also require [PERFORMANCE](docs/PERFORMANCE.md).
 - Windows build size and packed asset analysis: [unity-build-size](.agents/skills/unity-build-size/SKILL.md).
-- Windows release handoff and authorized uploads: [itch-publish](.agents/skills/itch-publish/SKILL.md).
 - Engineering and structure: [ENGINEERING_STANDARD](docs/ENGINEERING_STANDARD.md).
 Load only the relevant route. Project skills are in .agents/skills; their local context and this file override generic examples.
 
