@@ -104,6 +104,48 @@ def return_ledger(ru):
     return sheet
 
 
+def audit_cover(ru):
+    sheet = stock((900, 600), "#dddbc2")
+    d = ImageDraw.Draw(sheet)
+    header, title, rule, footer = (
+        ("ДОМОВОЙ АРХИВ   /   СВЕРКА", "На проверку",
+         "Снять листы в порядке подшивки.", "ЗАПАДНЫЙ РЯД")
+        if ru else
+        ("HOUSE ARCHIVE   /   FILE CHECK", "For review",
+         "Remove sheets in filing order.", "WEST ROW")
+    )
+    d.rectangle((0, 0, 900, 103), fill="#505c4b")
+    line(d, (54, 32), header, FONTS/"courbd.ttf", 34, "#f0ebd5", 792)
+    line(d, (51, 161), title, FONTS/"timesbd.ttf", 106, limit=798)
+    d.line((55, 309, 848, 309), fill="#828575", width=3)
+    line(d, (54, 349), rule, FONTS/"times.ttf", 51, limit=790)
+    d.rectangle((54, 485, 423, 552), outline=RED, width=3)
+    line(d, (76, 501), footer, FONTS/"courbd.ttf", 34, RED, 322)
+    return sheet
+
+
+def audit_report(ru):
+    sheet = stock((640, 896), "#e7dbc2")
+    d = ImageDraw.Draw(sheet)
+    title, register, flag, observed, copy, note = (
+        ("Акт сверки", "ФОНД 04  /  ДЕЛО 17 / Б", "14.X   ·   НОЧНАЯ СМЕНА",
+         "Афиша на стекле изнутри.", "Дубликат не выдавался.", "В журнале одна запись.")
+        if ru else
+        ("File check", "FONDS 04  /  FILE 17 / B", "14 OCT   ·   NIGHT SHIFT",
+         "Poster inside the glass.", "No duplicate issued.", "One entry in the ledger.")
+    )
+    d.rectangle((0, 0, 18, 896), fill=RED)
+    line(d, (52, 56), register, FONTS/"courbd.ttf", 32, RED, 538)
+    line(d, (49, 136), title, FONTS/"timesbd.ttf", 83, limit=547)
+    d.line((52, 259, 590, 259), fill=INK, width=3)
+    line(d, (52, 307), flag, FONTS/"courbd.ttf", 31, limit=538)
+    d.rectangle((52, 394, 588, 641), outline="#8f8871", width=3)
+    line(d, (72, 442), observed, FONTS/"times.ttf", 42, limit=495)
+    line(d, (72, 532), copy, FONTS/"times.ttf", 42, limit=495)
+    line(d, (56, 718), note, ROOT/"Fonts/Caveat.ttf", 50, BLUE, 525)
+    return sheet
+
+
 def remnants():
     sheet = stock((512,256), "#bbaa90").convert("RGBA")
     mask = Image.new("L",sheet.size)
@@ -125,4 +167,6 @@ if __name__ == "__main__":
         archive(russian).save(directory/"32_ArchiveLoan.png")
         return_cover(russian).save(directory/"NW-ArchiveReturnCover.png")
         return_ledger(russian).save(directory/"NW-ArchiveReturnLedger.png")
+        audit_cover(russian).save(directory/"NW-ArchiveAuditCover.png")
+        audit_report(russian).save(directory/"NW-ArchiveAuditReport.png")
     remnants().save(OUT/"GummedEdge.png")

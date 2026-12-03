@@ -194,7 +194,18 @@ namespace JustOneMorePeel
                 {
                     var restored=new HashSet<string>(Array.ConvertAll(data.stacks,item => item.id));
                     foreach(var pair in index)
-                        if(!restored.Contains(pair.Key))pair.Value.RestoreProgress(0,new float[4]);
+                    {
+                        if(restored.Contains(pair.Key))continue;
+                        var stack=pair.Value;
+                        if(data.version==PeelWorldSave.CurrentVersion)
+                        {
+                            var prints=new int[stack.PosterCount];
+                            for(int layer=0;layer<prints.Length;layer++)
+                                prints[layer]=stack.AuthoredDesignAt(layer,localPalette.Length);
+                            stack.ShiftDesigns=prints;
+                        }
+                        stack.RestoreProgress(0,new float[4]);
+                    }
                 }
                 applyProgress(data,savedRemoved,savedCleared);
                 if(routePrototype)routePrototype.RestoreProgress(data.firstDoorOpen);

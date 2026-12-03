@@ -29,6 +29,7 @@ namespace JustOneMorePeel
         public const string ArchiveIssueScene = "main-archive-issue";
         public const string PaperCollectionScene = "main-archive-paper";
         public const string MainRouteScene = "main-route";
+        internal const string MainRouteAuditStack = "archive.storage.audit";
         public const string PavilionScene = "pavilion";
         public const string PavilionHubScene = "pavilion-hub";
         public const string LegacyRouteScene = "Assets/JustOneMorePeel/Scenes/ThreeAreaPrototype.unity";
@@ -86,7 +87,10 @@ namespace JustOneMorePeel
                 }
             }
             if(carriesPaper && (seen.Count!=index.Count || save.paper.value>removed*PeelProgressionController.StripValue))return false;
-            if(seen.Count!=index.Count)
+            // MainRoute shifts written before the west audit board have every other stack.
+            bool beforeAuditBoard=scene==MainRouteScene && seen.Count+1==index.Count &&
+                index.ContainsKey(MainRouteAuditStack) && !seen.Contains(MainRouteAuditStack);
+            if(seen.Count!=index.Count && !beforeAuditBoard)
             {
                 // Older archive shifts ended at issue (2 stacks) or sorting (5 stacks).
                 if(save.version!=AuthoredLayoutVersion || !archive || !seen.Contains("archive.issue.precision") || !seen.Contains("archive.issue.wide"))return false;
