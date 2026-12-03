@@ -32,6 +32,8 @@ namespace JustOneMorePeel
         public const string PaperCollectionScene = "main-archive-paper";
         public const string MainRouteScene = "main-route";
         internal const string MainRouteAuditStack = "archive.storage.audit";
+        internal const string MainRouteYardNarrowStack = "main.yard.duty.narrow";
+        internal const string MainRouteYardWideStack = "main.yard.duty.wide";
         public const string PavilionScene = "pavilion";
         public const string PavilionHubScene = "pavilion-hub";
         public const string LegacyRouteScene = "Assets/JustOneMorePeel/Scenes/ThreeAreaPrototype.unity";
@@ -92,10 +94,15 @@ namespace JustOneMorePeel
                 }
             }
             if(carriesPaper && (seen.Count!=index.Count || save.paper.value>removed*PeelProgressionController.StripValue))return false;
-            // MainRoute shifts written before the west audit board have every other stack.
-            bool beforeAuditBoard=scene==MainRouteScene && seen.Count+1==index.Count &&
-                index.ContainsKey(MainRouteAuditStack) && !seen.Contains(MainRouteAuditStack);
-            if(seen.Count!=index.Count && !beforeAuditBoard)
+            int missing=index.Count-seen.Count;
+            if(scene==MainRouteScene && missing>0)
+            {
+                // Older shifts may lack the west audit board and the later pair by the courtyard cart.
+                if(index.ContainsKey(MainRouteAuditStack) && !seen.Contains(MainRouteAuditStack))missing--;
+                if(index.ContainsKey(MainRouteYardNarrowStack) && !seen.Contains(MainRouteYardNarrowStack) &&
+                    index.ContainsKey(MainRouteYardWideStack) && !seen.Contains(MainRouteYardWideStack))missing-=2;
+            }
+            if(missing!=0)
             {
                 // Older archive shifts ended at issue (2 stacks) or sorting (5 stacks).
                 if(save.version!=AuthoredLayoutVersion || !archive || !seen.Contains("archive.issue.precision") || !seen.Contains("archive.issue.wide"))return false;

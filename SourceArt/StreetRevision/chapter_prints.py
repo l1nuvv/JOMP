@@ -146,6 +146,29 @@ def audit_report(ru):
     return sheet
 
 
+def yard_key_receipt(ru):
+    sheet = stock((720, 820), "#e7d9bb")
+    d = ImageDraw.Draw(sheet)
+    header, title, date, entry, note, archive_label = (
+        ("ДВОР 17  /  ПОСТ ДЕЖУРНОГО", "Ключ сдан", "13.X   /   21:10",
+         "Служебная дверь заперта.", "За дверью опять стучит.", "В ДЕЛО №17")
+        if ru else
+        ("YARD 17  /  CARETAKER'S DESK", "Key returned", "13 OCT   /   21:10",
+         "Service door locked.", "Knocking behind it again.", "FILE AS JOB 17")
+    )
+    d.rectangle((28, 25, 691, 132), outline="#827763", width=2)
+    line(d, (54, 63), header, FONTS/"courbd.ttf", 31, limit=606)
+    line(d, (48, 188), title, FONTS/"timesbd.ttf", 88, limit=624)
+    d.line((49, 309, 669, 309), fill="#94846c", width=3)
+    line(d, (51, 350), date, FONTS/"courbd.ttf", 36, BLUE, 608)
+    line(d, (51, 435), entry, FONTS/"times.ttf", 45, limit=612)
+    d.line((51, 577, 670, 577), fill="#a49479", width=2)
+    line(d, (57, 520), note, ROOT/"Fonts/Caveat.ttf", 51, BLUE, 606)
+    d.rectangle((344, 666, 669, 746), outline=RED, width=3)
+    line(d, (367, 691), archive_label, FONTS/"courbd.ttf", 29, RED, 270)
+    return sheet
+
+
 def remnants():
     sheet = stock((512,256), "#bbaa90").convert("RGBA")
     mask = Image.new("L",sheet.size)
@@ -169,4 +192,5 @@ if __name__ == "__main__":
         return_ledger(russian).save(directory/"NW-ArchiveReturnLedger.png")
         audit_cover(russian).save(directory/"NW-ArchiveAuditCover.png")
         audit_report(russian).save(directory/"NW-ArchiveAuditReport.png")
+        yard_key_receipt(russian).save(directory/"NW-YardKeyReceipt.png")
     remnants().save(OUT/"GummedEdge.png")
