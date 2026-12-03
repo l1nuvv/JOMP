@@ -17,15 +17,17 @@ Do not widen testing after the relevant checks pass unless a new failure/change 
 |---|---|
 | Unity Editor | `6000.6.0f1` (`f7f8ed4d1e24`), из `ProjectSettings/ProjectVersion.txt` |
 | Профиль | `Assets/Settings/Build Profiles/Windows Standard.asset`, Windows x64 Player, Mono. Development Build, Script Debugging и Autoconnect Profiler выключены. |
-| Сцена | `Assets/JustOneMorePeel/Scenes/ThreeAreaPrototype.unity` — единственная включённая сцена профиля и глобального списка, индекс 0. |
+| Сцена | `Assets/JustOneMorePeel/Scenes/MainRoute.unity` — единственная включённая сцена профиля и глобального списка, индекс 0. |
 | Графика | Уровень качества `PC`, `PC_RPAsset`, Direct3D 11 первым, Direct3D 12 вторым, автоматический список API выключен. |
 | Пакеты | Версии определяют `Packages/manifest.json` и `Packages/packages-lock.json`. URP и SRP Core `17.6.0`, Input System `1.20.1`, Cinemachine `6.6.0`, MCP закреплён на `d49ae2953580f3481beb1e084a1da2682f0b5610`. |
 
 1. Открыть чистую копию выбранной ревизии на согласованной Windows-машине. Использовать указанную версию Unity с поддержкой сборки Windows и дождаться восстановления пакетов и первого импорта. Проверить Console на ошибки компиляции и `git status` на неожиданные изменения `ProjectSettings` и файлов пакетов.
-2. Открыть `ThreeAreaPrototype`. В Build Profiles выбрать `Windows Standard`, сверить Windows x64, Mono, список сцен и выключенные диагностические параметры. Сохранённый профиль нужно выбрать явно: активная Windows-платформа в редакторе сама по себе этого не подтверждает.
+2. Открыть `MainRoute`. В Build Profiles выбрать `Windows Standard`, сверить Windows x64, Mono, список сцен и выключенные диагностические параметры. Сохранённый профиль нужно выбрать явно: активная Windows-платформа в редакторе сама по себе этого не подтверждает.
 3. При согласованной проверке Player собрать в пустую папку, сохранить ревизию, отчёт сборки, список упакованных путей и контрольную сумму проверяемого комплекта. В Windows проверить запуск из полученной папки, наличие `CREDITS.txt` и `THIRD_PARTY_NOTICES.txt` в `StreamingAssets` и сверить состав по RL-01 / RL-02.
 
 18 ноября через Unity MCP подтверждены целевая платформа, Mono, уровень `PC`, рендер-пайплайн и порядок API в работающем редакторе. Настройки `Windows Standard` и его список сцен сверены по файлу профиля. Сверены 51 прямое закрепление пакетов с lock-файлом и два существующих PE x64 Player с отчётами об успешной сборке. Повторное открытие чистой копии и сборка из неё на согласованной Windows-машине остаются открытыми.
+
+3 декабря стартовой сценой в профиле и глобальном списке назначена `MainRoute`. Оба списка сверены в Unity и в сохранённых настройках. [Проверка JOMP-09](PLAYTEST.md#jomp-09--сквозная-проверка-mainroute)
 
 ## Поддержка Windows-версии (PR-10)
 

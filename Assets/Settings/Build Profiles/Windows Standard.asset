@@ -23,8 +23,8 @@ MonoBehaviour:
   m_OverrideGlobalSceneList: 1
   m_Scenes:
   - m_enabled: 1
-    m_path: Assets/JustOneMorePeel/Scenes/ThreeAreaPrototype.unity
-    m_guid: c0c6a811696a9604c8b89ccc5020d434
+    m_path: Assets/JustOneMorePeel/Scenes/MainRoute.unity
+    m_guid: f5b155f662d79fd448d42da23ef38bdb
   m_HasScriptingDefines: 0
   m_ScriptingDefines: []
   m_PlayerSettingsYaml:
