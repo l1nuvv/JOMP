@@ -10,17 +10,17 @@ Peel one more notice. See what’s underneath.
 
 ## Описание · RU
 
-Дверь во дворе заклеена объявлениями. Поддень угол пластиковой картой и сними первый лист полоска за полоской. За снятую бумагу платят. На эти деньги купи у тележки шпатель, чтобы снимать целые листы, а затем отпариватель, чтобы поднимать несколько сразу.
+На двери во дворе объявления наклеены в несколько слоёв. Поддень кромку пластиковой картой и снимай бумагу полоска за полоской. За снятые листы платят. Купи на эти деньги шпатель у тележки, чтобы снимать лист целиком. Отпаривателем можно поднимать несколько листов за раз.
 
-Собирай обычные и редкие оттиски в дворовом шкафу. Когда расчистишь дверь, спустись в подвал и доберись до архива. Под бумагой ещё кое-что осталось.
+Расчисти дверь, включи свет в подвале и доберись до архива. Под верхними листами попадаются документы с подсказками. Сними обязательные объявления, чтобы завершить смену и открыть записку на дальней стене архива. По дороге можно пополнить коллекцию оттисков в дворовом шкафу.
 
 Одиночная игра от первого лица для Windows x64. Интерфейс на русском и английском, управление мышью и клавиатурой. Смену можно прервать и продолжить из главного меню.
 
 ## Description · EN
 
-The courtyard door is covered in notices. Lift a corner with a plastic card and peel your first sheet strip by strip. Spend what you earn at the tool cart. A scraper lifts whole sheets, and a steamer lets you loosen several at once.
+Notices are pasted in layers on the courtyard door. Slip a plastic card under an edge and peel the paper off strip by strip. Each sheet you remove earns money. Buy a scraper at the tool cart to lift a whole sheet, or use a steamer to loosen several at once.
 
-Collect common and rare prints in the courtyard cabinet. Once you clear the door, head down to the basement and find your way to the archive. There’s more beneath the paper.
+Clear the door, turn on the basement light and find your way to the archive. Some top sheets hide documents with clues. Clear the required notices to finish your shift and reveal the note on the far wall of the archive. Along the way, you can add prints to the collection in the courtyard cabinet.
 
 A single-player first-person game for Windows x64. Play with mouse and keyboard in English or Russian. You can leave your shift and resume it from the main menu.
 
@@ -62,16 +62,23 @@ If you run into a problem, leave a comment on the game page with the version you
 
 ## Обложка и кадры
 
-Захват из `MainRoute` на ревизии `91851af` в Unity Play Mode, отдельные слоты PR-06.
+Три кадра `MainRoute` с игровой камеры Unity Play Mode. Двор и спуск сняты 3 декабря 2026 в изолированной смене на рабочей сцене, проверенной в M8-QA-001. Кадр архива взят из проверки M8-ART-001.
 
-- [Обложка · 630 × 500](itch/mainroute/cover.png)
-- [Двор и заклеенная дверь](itch/mainroute/01-courtyard.png)
-- [Тележка с инструментами](itch/mainroute/02-tools.png)
-- [Открытый спуск](itch/mainroute/03-passage.png)
+| Кадр | Игровое состояние и происхождение |
+| --- | --- |
+| [Двор и заклеенная дверь](itch/mainroute/01-courtyard.png) | Чистый старт. Обычный прицел подсвечивает рабочую кромку, в руке карта, за верхними листами видны соседние слои. Unity MCP, `MainCamera`. |
+| [Спуск в подвал](itch/mainroute/03-passage.png) | Шесть обязательных листов сняты, шпатель куплен. За открытой дверью лестница, тёмный подвал и штатная подсказка выключателя. Unity MCP, `MainCamera`. |
+| [Находка в архиве](itch/mainroute/04-archive-ledger.png) | Под снятой инструкцией открывается журнал возврата. Существующий кадр M8-ART-001 `05-ledger-en.png`. Финальная записка за пределами кадра. |
+
+[Обложка · 630 × 500](itch/mainroute/cover.png) остаётся отдельным макетом с ревизии `91851af`. Сверить её с выбранным комплектом перед публикацией. Прежний кадр тележки сохранён в материалах JOMP-10.
+
+## Кредиты и лицензии
+
+Кредиты проекта сверены с реестром и используемыми материалами MainRoute, включая мебель Kenney, тележку Savva Zakharov и витрину Innerscene. Добавлен источник текстуры потёка Leaking 009, применённой в подвале. Для фото пуговиц сохранены имя Dejan Krsmanovic, указание кадрирования, источник и CC BY 2.0. Неиспользованное фото хлеба и модель tevy Tall Glass Display Case остаются кандидатами в реестре. [Кредиты](../Assets/StreamingAssets/CREDITS.txt) · [Реестр](ASSET_SOURCES.md)
 
 ## Перед публикацией
 
 - Черновик описывает `MainRoute`. В профиле Windows Standard сейчас включена `ThreeAreaPrototype`. Сопоставить сцену, имя EXE и кадры с комплектом RL-08 перед переносом на страницу. `Just One More Peel.exe` — имя в существующем обычном Player. Владелец выбрал комментарии на странице игры как канал обратной связи. Включить их при подготовке страницы.
-- PR-06 для `MainRoute` ждёт хронометража обычным вводом. JOMP-08 подтверждает только замер 1080p на Ryzen 7 3700X / RTX 4060 Ti, минимум PR-05 открыт. Числовые оценки длительности и требований ожидают этих проверок. [Проход](PLAYTEST.md#jomp-09--сквозная-проверка-mainroute) · [Замеры](PERFORMANCE.md#jomp-08--mainroute-в-windows-player-30-ноября-2026)
+- PR-06 для `MainRoute` ждёт хронометража первого прохождения обычным вводом. JOMP-08 подтверждает диагностический замер 1080p на Ryzen 7 3700X / RTX 4060 Ti. Открыты минимум PR-05 и сквозной проход обычного Windows Player в JOMP-09. В тексте страницы пока нет числовых оценок времени и системных требований. [Проход](PLAYTEST.md#m8-qa-001--проверка-mainroute-перед-выпуском) · [Замеры](PERFORMANCE.md#jomp-08--mainroute-в-windows-player-30-ноября-2026)
 - До обновления атрибуции оба файла уведомлений в диагностическом Player JOMP-08 совпали по SHA-256 с исходниками. В `CREDITS.txt` добавлена PRISM 90. Состав и уведомления согласованной поставки проверить в RL-08, в том числе открытое уведомление для `libonigwrap.dll`. [Источник модели](https://www.innerscene.com/tools/library/3d-parts/prism-90-glass-vitrine-ac887367) · [Реестр](ASSET_SOURCES.md)
 - [Руководство itch.io по странице игры](https://itch.io/docs/creators/design) · [Критерии качества itch.io](https://itch.io/docs/creators/quality-guidelines)

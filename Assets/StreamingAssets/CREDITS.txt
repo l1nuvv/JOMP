@@ -39,6 +39,8 @@ Painted Plaster Wall — Amal Kumar, Poly Haven
 https://polyhaven.com/a/painted_plaster_wall
 PRISM 90 Glass Vitrine — Innerscene. Converted to OBJ and re-materialed for the courtyard cabinet.
 https://www.innerscene.com/tools/library/3d-parts/prism-90-glass-vitrine-ac887367
+Leaking 009 — ambientCG. Color and opacity maps adapted for the basement pipe seepage decal.
+https://ambientcg.com/view?id=Leaking009
 These environment assets are supplied under CC0 1.0.
 https://creativecommons.org/publicdomain/zero/1.0/
 
