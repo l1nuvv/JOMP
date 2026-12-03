@@ -124,7 +124,7 @@
 
 **JOMP-08 · DONE по решению Codex.** На ПК Ryzen 7 3700X / RTX 4060 Ti `MainRoute` прошёл замер в Windows Player 1080p. Максимальный p95 из четырёх серий — 3,42 мс. Минимальная конфигурация PR-05 остаётся открытой. [Методика и замеры](PERFORMANCE.md#jomp-08--mainroute-в-windows-player-30-ноября-2026)
 
-**JOMP-09 · IN PROGRESS (GPT-6.2 Sol, Medium).** На `MainRoute` проверен полный программный проход без звука, записка RU/EN и два продолжения. Команда PR-06 доступна на этой сцене. Открыты замер обычным вводом и проход в обычном Windows Player выбранной версии. [Проверки](PLAYTEST.md#jomp-09--сквозная-проверка-mainroute)
+**JOMP-09 · IN PROGRESS (GPT-6.2 Sol · Medium).** Сквозной проход в Editor подтверждён, включая ручной замер владельца 1:56,630. Открыта сквозная проверка обычного Windows x64 Player с `MainRoute`. В имеющихся обычных сборках и в профиле `Windows Standard` используется `ThreeAreaPrototype`. `MainRoute` есть в диагностической сборке JOMP-08. [Проверки](PLAYTEST.md#jomp-09--сквозная-проверка-mainroute)
 
 **JOMP-10 · IN PROGRESS (GPT-6.2 Sol, Medium).** Черновик itch.io RU/EN, обложка и три кадра `MainRoute` готовы. Владелец выбрал комментарии на странице. Открыты сверка с согласованным комплектом Windows, хронометраж и минимальные требования. [Материалы](ITCH_PAGE_DRAFT.md)
 
