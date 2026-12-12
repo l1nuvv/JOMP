@@ -4,11 +4,13 @@ namespace JustOneMorePeel
 {
     public sealed class PeelPavilion : MonoBehaviour
     {
+        [SerializeField] private bool concertShift;
         [SerializeField] private Collider lightSwitch;
         [SerializeField] private GameObject backlight;
         [SerializeField] private TextMesh pavilionSign;
         [SerializeField] private TextMesh workOrder;
 
+        internal string SaveId => concertShift ? PeelWorldSave.PavilionConcertScene : PeelWorldSave.PavilionScene;
         internal bool IsLit => backlight.activeSelf;
 
         internal bool CanTurnOn(Camera view, int remaining) =>

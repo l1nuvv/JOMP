@@ -35,6 +35,7 @@ namespace JustOneMorePeel
         internal const string MainRouteYardNarrowStack = "main.yard.duty.narrow";
         internal const string MainRouteYardWideStack = "main.yard.duty.wide";
         public const string PavilionScene = "pavilion";
+        public const string PavilionConcertScene = "pavilion-concert";
         public const string PavilionHubScene = "pavilion-hub";
         public const string LegacyRouteScene = "Assets/JustOneMorePeel/Scenes/ThreeAreaPrototype.unity";
         public int version;
@@ -60,7 +61,7 @@ namespace JustOneMorePeel
             error="Invalid or incompatible save";
             bool paperTrial=scene==PaperCollectionScene;
             bool archive=scene==ArchiveIssueScene || paperTrial;
-            bool pavilion=scene==PavilionScene || scene==PavilionHubScene;
+            bool pavilion=scene==PavilionScene || scene==PavilionConcertScene || scene==PavilionHubScene;
             bool carriesPaper=paperTrial || scene==PavilionHubScene;
             if(save==null || (save.version!=CurrentVersion && save.version!=AuthoredLayoutVersion &&
                 !(scene==PavilionHubScene && save.version==PavilionHubLayoutVersion)) || save.scene!=scene || save.stacks==null ||

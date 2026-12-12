@@ -38,6 +38,8 @@ UI remains IMGUI prototype. `ThreeAreaPrototype` has a versioned world autosave 
 
 `PavilionMural` uses route key `pavilion` and file `pavilion-save-v1.json`. Stable `pavilion.bay*` stack IDs restore completed sheets and the current strip progress. The HUD derives remaining sheets from restored stack counts. In this slot `lightOn` records the final switch. Save validation requires all sheets clear when the light is on. Activating the switch checkpoints both copies through the existing save coordinator.
 
+`PavilionConcert` sets `PeelPavilion.concertShift` to select `pavilion-concert`. The twelve fixed prints use stable `concert.left.*` and `concert.right.*` IDs. The shift uses the same strip and final light checks as `PavilionMural`. For all three pavilion scenes, `PeelGame.PavilionSaveId` supplies both the key for validation and the filename stem before `-save-v1.json`. The hub component takes precedence.
+
 `PavilionHub` uses route key `pavilion-hub` and file `pavilion-hub-save-v1.json`. It reuses the pavilion stacks and switch. The existing `paper` payload holds bundle capacity, items and undelivered value, and a successful hand-in checkpoints bundle and balance together. The shop keeps the pavilion's paid tool progression. The archive paper trial uses its own slot and controls.
 
 `PeelNoticeLayout` assigns ordinary prints once per new scene session from the `PeelSettings` palette. It favours lower counts within each print format and penalizes repeats between consecutive layers and same-depth sheets in nearby stacks. Physical dimensions still come from the authored layer. Blank backing and `PeelGame` story references keep their placed designs. Ordinary stacks need no layout configuration.

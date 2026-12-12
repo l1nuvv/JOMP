@@ -166,8 +166,8 @@
 
 | Пункт | Статус, модель и зависимость | Игровой результат |
 | --- | --- | --- |
-| [PLAY-101](development/JOMP_NEXT_TASKS.md#play-101) | READY · P1 · GPT-6.3 Astra · Extra High · на основе MAIN-010–012 | Линия гармошки связывает два пролёта. Оба порядка снятия приводят к выключателю. |
-| [PLAY-102](development/JOMP_NEXT_TASKS.md#play-102) | PLANNED · P1 · GPT-6.3 Astra · Extra High · после PLAY-101 | Шаг вбок открывает второй край. Контур и инструмент реагируют на доступную кромку. |
+| [PLAY-101](development/JOMP_NEXT_TASKS.md#play-101) | DONE по решению Codex · 12 декабря 2026 · P1 · GPT-6.3 Astra · Extra High | В `PavilionConcert` проверены оба порядка снятия 12 листов, покупка шпателя, продолжение смены и включение подсветки по E. Художественная оценка владельца открыта. |
+| [PLAY-102](development/JOMP_NEXT_TASKS.md#play-102) | READY · P1 · GPT-6.3 Astra · Extra High · после PLAY-101 | Шаг вбок открывает второй край. Контур и инструмент реагируют на доступную кромку. |
 | [PLAY-103](development/JOMP_NEXT_TASKS.md#play-103) | PLANNED · P1 · GPT-6.3 Astra · High · после PLAY-102 | За очищенной створкой доступны верхняя и обратная кромки, обратный путь к тележке короче. |
 | [PLAY-104](development/JOMP_NEXT_TASKS.md#play-104) | PLANNED · P1 · GPT-6.3 Astra · Extra High · после PLAY-103 | Заработанный до помоста пар снимает три видимых листа за один захват. |
 | [PLAY-105](development/JOMP_NEXT_TASKS.md#play-105) | PLANNED · P2 · GPT-6.3 Astra · Extra High · после PLAY-104 | Вблизи различимы бумага, клей и место отрыва. Со двора видна вся подсвеченная сцена концерта. |

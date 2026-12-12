@@ -38,8 +38,6 @@ namespace JustOneMorePeel
         const string ArchiveIssueSaveFile="main-archive-issue-v1.json";
         const string PaperCollectionSaveFile="main-archive-paper-v1.json";
         const string MainRouteSaveFile="main-route-save-v1.json";
-        const string PavilionSaveFile="pavilion-save-v1.json";
-        const string PavilionHubSaveFile="pavilion-hub-save-v1.json";
         public PeelSettings Settings { get; private set; }
         public PeelScrapPool Scraps { get; private set; }
         public PeelPosterOutline Outline { get; private set; }
@@ -87,6 +85,7 @@ namespace JustOneMorePeel
         PeelBasementLight basementLight;
         PeelPavilion pavilion;
         PeelPavilionHub hub;
+        string PavilionSaveId => hub ? PeelWorldSave.PavilionHubScene : pavilion.SaveId;
         PeelNoticeCabinet noticeCabinet;
         PeelWorkbench shopWorkbench;
         PeelScreen settingsReturn=PeelScreen.Intro, restartReturn;
@@ -118,7 +117,7 @@ namespace JustOneMorePeel
                 return Path.Combine(Application.dataPath,"..","Library",paperCollection?PaperCollectionSaveFile:ArchiveIssueSaveFile);
 #endif
             if(archiveIssueSlice)return Path.Combine(Application.persistentDataPath,paperCollection?PaperCollectionSaveFile:ArchiveIssueSaveFile);
-            if(pavilion)return Path.Combine(Application.persistentDataPath,hub ? PavilionHubSaveFile : PavilionSaveFile);
+            if(pavilion)return Path.Combine(Application.persistentDataPath,PavilionSaveId+"-save-v1.json");
             if(routePrototype && routePrototype.IsMainRoute)return Path.Combine(Application.persistentDataPath,MainRouteSaveFile);
             return PeelWorldSave.DefaultPath;
         }
@@ -179,7 +178,7 @@ namespace JustOneMorePeel
             pavilion=GetComponent<PeelPavilion>();
             noticeCabinet?.Restore(Settings,stacks);
             total=TotalPosters*4;removed=0;ClearedPosters=0;
-            string saveScene=hub ? PeelWorldSave.PavilionHubScene : pavilion ? PeelWorldSave.PavilionScene :
+            string saveScene=pavilion ? PavilionSaveId :
                 archiveIssueSlice ? PeelWorldSave.ArchiveIssueScene :
                 routePrototype && routePrototype.IsMainRoute ? PeelWorldSave.MainRouteScene : PeelWorldSave.RouteScene;
             save=new PeelSaveCoordinator(this,()=>WorldSavePath(),saveScene,stacks,TotalPosters,Settings,routePrototype,basementLight,pavilion,hub);
