@@ -130,40 +130,40 @@ namespace JustOneMorePeel
             handPose = pose;
             ResetForearm();
 
-            // Directions in prefab space. Each socket was fitted against the weighted
-            // finger pads at the imported scale, not against the bone tips.
+            // The FBX already has a relaxed curl relative to the bind pose.
+            // These offsets fit the skinned finger pads in prefab space.
             Vector3 forward, palm, socket;
             switch (pose)
             {
                 case 0:
                     // The thumb braces the printed face. The index rests on its reverse.
-                    forward = new Vector3(-.63790f, .71871f, .27665f);
-                    palm = new Vector3(-.37643f, .02240f, -.92618f);
-                    socket = new Vector3(.04056f, -.01344f, .02051f);
-                    FlexFinger(0, new Vector3(52.15f, 39.50f, 5.95f), 12.26f);
-                    FlexFinger(4, new Vector3(23.74f, 14.54f, 36.12f), 15.11f);
+                    forward = new Vector3(-.56999f, .70801f, .41694f);
+                    palm = new Vector3(-.55777f, .03920f, -.82907f);
+                    socket = new Vector3(.04190f, -.01078f, .01160f);
+                    FlexFinger(0, new Vector3(53.30f, 34.93f, 3.88f), 12.66f);
+                    FlexFinger(4, new Vector3(23.52f, 19.62f, 42.05f), 22.89f);
                     break;
                 case 1:
                     // Across the 32 x 26 mm waist, thumb above the other fingers.
-                    forward = new Vector3(-.94629f, .23802f, .21881f);
-                    palm = new Vector3(-.21900f, .02600f, -.97538f);
-                    socket = new Vector3(.01837f, -.07360f, .00245f);
-                    FlexFinger(0, new Vector3(22.34f, 26.25f, 30.85f), 1.15f);
-                    FlexFinger(1, new Vector3(28.78f, 46.01f, 38.27f), .65f);
-                    FlexFinger(2, new Vector3(27.46f, 41.56f, 31.15f), .16f);
-                    FlexFinger(3, new Vector3(14.91f, 32.46f, 24.65f), .82f);
-                    FlexFinger(4, new Vector3(1.49f, 32.12f, 39.46f), 12.11f);
+                    forward = new Vector3(-.94633f, .25304f, .20106f);
+                    palm = new Vector3(-.20873f, -.00353f, -.97797f);
+                    socket = new Vector3(.01610f, -.07354f, -.00368f);
+                    FlexFinger(0, new Vector3(22.94f, 19.57f, 26.77f), 1.09f);
+                    FlexFinger(1, new Vector3(31.05f, 38.61f, 33.09f), .65f);
+                    FlexFinger(2, new Vector3(28.39f, 32.78f, 25.86f), .17f);
+                    FlexFinger(3, new Vector3(15.02f, 24.73f, 20.10f), .82f);
+                    FlexFinger(4, new Vector3(-4.88f, 26.09f, 38.22f), 15.01f);
                     break;
                 default:
                     // Thumb and index flank the trigger at the top of the rear loop.
-                    forward = new Vector3(-.98384f, .13842f, -.11353f);
-                    palm = new Vector3(.12035f, .04191f, -.99185f);
-                    socket = new Vector3(.02172f, -.06524f, .09945f);
-                    FlexFinger(0, new Vector3(20.02f, 28.36f, 30.60f), 1.44f);
-                    FlexFinger(1, new Vector3(25.52f, 43.65f, 37.40f), .51f);
-                    FlexFinger(2, new Vector3(23.15f, 37.89f, 29.72f), -.50f);
-                    FlexFinger(3, new Vector3(8.65f, 24.85f, 21.55f), 2.09f);
-                    FlexFinger(4, new Vector3(4.18f, 33.49f, 41.03f), 14.19f);
+                    forward = new Vector3(-.98513f, .16600f, -.04438f);
+                    palm = new Vector3(.05249f, .04480f, -.99762f);
+                    socket = new Vector3(.02564f, -.06485f, .09050f);
+                    FlexFinger(0, new Vector3(17.66f, 15.37f, 20.79f), 1.35f);
+                    FlexFinger(1, new Vector3(27.09f, 31.58f, 29.26f), .49f);
+                    FlexFinger(2, new Vector3(23.44f, 24.28f, 21.95f), -.50f);
+                    FlexFinger(3, new Vector3(7.59f, 6.26f, 13.24f), 2.38f);
+                    FlexFinger(4, new Vector3(-3.04f, 21.05f, 36.26f), 8.35f);
                     break;
             }
             hand.localRotation = Quaternion.LookRotation(forward, palm) * Quaternion.Inverse(modelGripFrame);
@@ -173,9 +173,9 @@ namespace JustOneMorePeel
         void BraceCard(float pressure)
         {
             // Keep the pinch fixed. The free fingers tuck in as the glue holds.
-            FlexFinger(1, new Vector3(35.08f, 47.92f, 20.64f) + Vector3.one * pressure, .08f);
+            FlexFinger(1, new Vector3(35.21f, 47.45f, 20.43f) + Vector3.one * pressure, .08f);
             FlexFinger(2, new Vector3(42, 53, 21) + new Vector3(3, 4, 2) * pressure);
-            FlexFinger(3, new Vector3(45.87f, 56.17f, 25.77f) + new Vector3(4, 5, 3) * pressure);
+            FlexFinger(3, new Vector3(45.93f, 56.23f, 25.84f) + new Vector3(4, 5, 3) * pressure);
         }
 
         void FlexFinger(int digit,Vector3 angles,float spread=0f)
