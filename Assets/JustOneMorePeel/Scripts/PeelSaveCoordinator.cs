@@ -76,7 +76,7 @@ namespace JustOneMorePeel
             saveSucceeded=false;
             var data=new PeelWorldSave {version=saveVersion,scene=sceneId,money=money,toolLevel=toolLevel,activeTool=activeTool,
                 steamUnlocked=steamUnlocked,steamExpanded=steamExpanded,elapsed=elapsed,position=player.transform.position,
-                rotation=player.transform.rotation,firstDoorOpen=routePrototype && routePrototype.CourtyardDoorOpen,
+                rotation=player.transform.rotation,firstDoorOpen=pavilion ? pavilion.DoorOpen : routePrototype && routePrototype.CourtyardDoorOpen,
                 lightOn=pavilion ? pavilion.IsLit : basementLight && basementLight.SwitchIsOn,
                 basementGlassSeen=routePrototype && routePrototype.BasementGlassSeen,
                 archiveAudit=routePrototype ? routePrototype.ArchiveAuditState : PeelArchiveAuditState.Legacy,
@@ -205,14 +205,17 @@ namespace JustOneMorePeel
                                 prints[layer]=stack.AuthoredDesignAt(layer,localPalette.Length);
                             stack.ShiftDesigns=prints;
                         }
-                        stack.RestoreProgress(0,new float[4]);
+                        // Keep a completed two-bay shift lit without paying for the added sheets.
+                        int cleared=sceneId==PeelWorldSave.PavilionConcertScene && data.lightOn ? stack.PosterCount : 0;
+                        stack.RestoreProgress(cleared,new float[4]);
+                        savedCleared+=cleared;savedRemoved+=cleared*4;
                     }
                 }
                 applyProgress(data,savedRemoved,savedCleared);
                 if(routePrototype)routePrototype.RestoreProgress(data);
                 if(basementLight)basementLight.RestoreProgress(data.lightOn);
                 if(routePrototype)routePrototype.RestoreBasementGlass(data.basementGlassSeen);
-                if(pavilion)pavilion.SetLight(data.lightOn);
+                if(pavilion)pavilion.RestoreProgress(data);
                 Physics.SyncTransforms();
                 restorePlayer(data);
                 saveVersion=data.version;

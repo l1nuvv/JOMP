@@ -553,7 +553,7 @@ namespace JustOneMorePeel
             string objective=routePrototype ? routePrototype.Objective : areaExperiment ? areaExperiment.Objective : "";
             if(pavilion)
                 objective=complete ? T(PeelText.ShiftComplete) : remaining>0
-                    ? (ru ? "Очисти витрину" : "Clear the display")
+                    ? pavilion.WorkObjective(remaining,view.transform.position,ru)
                     : (ru ? "Включи подсветку слева" : "Turn on the lights at the left end");
             bool bundleFull=paperCollection && session.CollectedItems>=session.PaperCapacity;
             if(paperTrial)
@@ -812,8 +812,7 @@ namespace JustOneMorePeel
             if(AwaitingRelease && !bundleFull)return T(PeelText.ReleaseGrip);
             if(!bundleFull && !IsPeeling && interaction.MissedCorner)
             {
-                var strips=interaction.MissedCorner.CurrentStrips;
-                if(strips[3].IsExposed)
+                if(pavilion && pavilion.HasFoldBehindRail(interaction.MissedCorner))
                     return ru ? "Поддень верхний угол. Загиб виден справа от стойки" : "Aim at a top corner. The curl is right of the rail";
                 return ru ? "Поддень верхний угол" : "Aim at a top corner";
             }

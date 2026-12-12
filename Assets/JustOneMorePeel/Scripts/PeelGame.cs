@@ -287,6 +287,11 @@ namespace JustOneMorePeel
                 {SetScreen(PeelScreen.ReadingArchiveNote);return;}
                 if(keyboard.eKey.wasPressedThisFrame && routePrototype && routePrototype.TryVerifyArchiveAudit())return;
                 if(keyboard.eKey.wasPressedThisFrame && routePrototype && routePrototype.TryOpenDoor())return;
+                if(keyboard.eKey.wasPressedThisFrame && pavilion && pavilion.TryOpenDoor(view))
+                {
+                    WriteWorld(true);
+                    return;
+                }
                 if(keyboard.eKey.wasPressedThisFrame && basementLight && basementLight.TryToggle())return;
                 if(keyboard.eKey.wasPressedThisFrame && TryLightPavilion())return;
                 if(keyboard.eKey.wasPressedThisFrame && CanReadHubCabinet())
@@ -520,7 +525,8 @@ namespace JustOneMorePeel
             float distance=basementLight ? Mathf.Max(2.5f,basementLight.InteractionReach) : 2.5f;
             if(!view || !player || !Physics.Raycast(view.transform.position,view.transform.forward,out var hit,distance))
                 return PeelInteractionHint.None;
-            if(routePrototype && routePrototype.MatchesDoorHit(hit))return PeelInteractionHint.Door;
+            if((routePrototype && routePrototype.MatchesDoorHit(hit)) || (pavilion && pavilion.MatchesDoorHit(hit)))
+                return PeelInteractionHint.Door;
             if(routePrototype && routePrototype.MatchesArchiveAuditHit(hit))return PeelInteractionHint.ArchiveAudit;
             if(basementLight && basementLight.MatchesSwitchHit(hit))return PeelInteractionHint.BasementLight;
             if(pavilion && pavilion.MatchesSwitchHit(hit,TotalPosters-ClearedPosters))return PeelInteractionHint.PavilionLight;
