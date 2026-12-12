@@ -46,9 +46,7 @@ namespace JustOneMorePeel
 
         internal static bool TryPick(PeelStrip strip,RaycastHit hit,out PeelCornerGrip corner,out Vector2 point)
         {
-            var uv=hit.textureCoord;
-            point=new Vector2((Mathf.InverseLerp(strip.uvLeft,strip.uvRight,uv.x)-.5f)*strip.width,
-                (uv.y-.5f)*strip.height);
+            point=strip.RestPoint(hit);
             corner=Outer(strip.Stack,false);
             if(corner.Strip!=strip || !corner.Contains(point))corner=Outer(strip.Stack,true);
             if(corner.Strip!=strip || !corner.Contains(point))

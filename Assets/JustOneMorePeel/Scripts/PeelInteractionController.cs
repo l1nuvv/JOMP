@@ -26,7 +26,7 @@ namespace JustOneMorePeel
                 if(!contactStrip || contactStrip.IsRemoved)return gripPoint;
                 if(heldCorner.Strip)return heldCorner.Contact(contactOnSheet);
                 return contactStrip.SurfacePoint(liftingWithScraper
-                    ? new Vector2(contactOnSheet.x, (contactStrip.progress-.5f)*contactStrip.height)
+                    ? new Vector2(contactOnSheet.x,contactStrip.SeamY)
                     : contactOnSheet);
             }
         }
@@ -78,12 +78,15 @@ namespace JustOneMorePeel
             bool canStartGrip=freePaperSlots is null or >0;
             bool collectWholeSheets=freePaperSlots.HasValue && toolLevel>0;
             bool usingSteam=toolLevel>0 && activeTool==1 && steamUnlocked;
+            // Restore the final picking surface before previewing a new grip,
+            // including on the very frame the button goes up.
+            if(!pressed){Release();setLookFrozen(false);AwaitingRelease=false;}
             target=null;
             MissedCorner=null;
             PeelCornerGrip corner=default;
             Vector2 sheetPoint=default;
             RaycastHit hit=default;
-            if(IsPeeling && heldCorner.Strip)
+            if(IsPeeling)
             {
                 target=contactStrip;
                 corner=heldCorner;
@@ -91,9 +94,10 @@ namespace JustOneMorePeel
             else if(Physics.Raycast(view.transform.position,view.transform.forward,out hit,reach,rayLayers))
             {
                 target=hit.collider.GetComponent<PeelStrip>();
-                if(pressed && !AwaitingRelease && posterField && workingStrips.Count==0)
+                if(pressed && !AwaitingRelease && posterField)
                     target=posterField.ResolveTarget(hit,target,view.transform.position,view.transform.forward);
-                if(target && target.IsExposed && target.Stack && target.Stack.GripTopCorners
+                if(target && !target.IsExposed)target=null;
+                if(target && target.Stack && target.Stack.GripTopCorners
                     && !PeelCornerGrip.TryPick(target,hit,out corner,out sheetPoint))
                 {
                     MissedCorner=target.Stack;
@@ -112,13 +116,12 @@ namespace JustOneMorePeel
                     SelectSteamTargets(target.Stack,previewStacks,view,reach,steamExpanded,Mathf.Min(steamExpanded?5:3,freePaperSlots??5));
                 else previewStacks.Add(target.Stack);
             }
-            if(Outline)Outline.SetTargets(previewStacks,toolLevel>0,usingSteam,corner);
-            if(!pressed){Release();setLookFrozen(false);AwaitingRelease=false;return;}
-            if(AwaitingRelease)return;
+            if(Outline)Outline.SetTargets(previewStacks,toolLevel>0,usingSteam,corner,toolLevel==0 ? target : null);
+            if(!pressed || AwaitingRelease)return;
             if(!canStartGrip && !IsPeeling){setLookFrozen(false);return;}
             if(workingStrips.Count>0 && !GripReachable(view,reach))
             {
-                if(heldCorner.Strip){target=null;setLookFrozen(false);}
+                target=null;setLookFrozen(false);
                 CancelGrip();
                 AwaitingRelease=false;
                 if(Outline)Outline.SetTarget(null);
@@ -129,7 +132,7 @@ namespace JustOneMorePeel
                 gripPoint=hit.point;
                 contactStrip=target;
                 heldCorner=corner;
-                contactOnSheet=corner.Strip ? sheetPoint : (Vector2)target.transform.InverseTransformPoint(hit.point);
+                contactOnSheet=corner.Strip ? sheetPoint : target.RestPoint(hit);
                 liftingWithScraper=toolLevel>0 && !usingSteam && !corner.Strip;
                 if(toolLevel==0)workingStrips.Add(target);
                 else
@@ -197,7 +200,8 @@ namespace JustOneMorePeel
             if(finished)
             {
                 foreach(var strip in workingStrips)strip.End();
-                if(heldCorner.Strip && Outline)Outline.SetTarget(null);
+                if(Outline)Outline.SetTarget(null);
+                target=null;
                 workingStrips.Clear();audio.StopPeelSound();AdvanceStacks();
                 // The same held gesture can continue on the next layer. Return mouse look on release.
             }
@@ -207,9 +211,9 @@ namespace JustOneMorePeel
             Vector3 offset=(heldCorner.Strip ? ToolContactPoint : gripPoint)-view.transform.position;
             float distance=offset.magnitude;
             if(distance>reach)return false;
-            if(heldCorner.Strip)return !Physics.Raycast(view.transform.position,offset,distance-.001f,rayLayers);
-            if(posterField || !Physics.Raycast(view.transform.position,offset,out var obstruction,distance-.01f,rayLayers))return true;
-            return obstruction.collider.TryGetComponent<PeelStrip>(out var strip) && workingStrips.Contains(strip);
+            if(posterField && !heldCorner.Strip)return true;
+            float clearance=heldCorner.Strip ? .001f : .01f;
+            return !Physics.Raycast(view.transform.position,offset,distance-clearance,rayLayers);
         }
         void AddPoster(PeelPosterStack stack)
         {
@@ -248,7 +252,8 @@ namespace JustOneMorePeel
             foreach(var strip in stack.CurrentStrips)
             {
                 if(!strip.IsExposed)continue;
-                Vector3 direction=strip.transform.position-view.transform.position;
+                Vector3 center=strip.progress>0f ? strip.SurfacePoint(Vector2.zero) : strip.transform.position;
+                Vector3 direction=center-view.transform.position;
                 if(direction.magnitude<=reach && Vector3.Dot(view.transform.forward,direction.normalized)>.65f
                     && Physics.Raycast(view.transform.position,direction.normalized,out var hit,Mathf.Min(reach,direction.magnitude+.08f),rayLayers)
                     && hit.collider.TryGetComponent<PeelStrip>(out var exposed) && exposed.Stack==stack && exposed.IsExposed)

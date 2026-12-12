@@ -1,8 +1,10 @@
 # Just One More Peel — текущая разработка
 
-**[VQ-01 · READY](development/JOMP_NEXT_TASKS.md#vq-01) · GPT-6.3 Astra · Extra High.** Следующая реализация — захват по видимой бумаге. На [кадре из Play Mode](development/captures/VQ-00/09-released.jpg) прицел уже в просвете, но ЛКМ продолжает тянуть прежнюю полосу. Сначала исправить этот случай и сохранить захват за сам виток.
+**[VQ-02 · READY](development/JOMP_NEXT_TASKS.md#vq-02) · GPT-6.3 Astra · Extra High.** Можно начинать работу над посадкой бумаги на стекло и в паз рамы. На скользящем ракурсе проверить стык с клеем, торец, свет на волокнах и доступ к загибу за рейкой. Сохранить выбор через просвет.
 
-**[VQ-00 · Аудит и план](development/JOMP_DEVELOPMENT_ROADMAP.md#план-развития-игры) · DONE по решению Codex · 12 декабря 2026.** Исследована текущая версия, сохранены кадры. Реализация 19 задач впереди. Эталон — два пролёта «Субботы у арки» в `PavilionConcert`. После проверки смены — стена за углом, перенос в `MainRoute` и общий вход в две независимые смены. [PLAY-106](development/JOMP_NEXT_TASKS.md#play-106) отложен до VQ-14. Ручная художественная и игровая приёмка открыта.
+**[VQ-01 · DONE](development/JOMP_NEXT_TASKS.md#vq-01) по решению Codex · 12 декабря 2026.** На 60% «Чая» карта берёт [видимый край мастерской](development/captures/VQ-01/gap-after.jpg) или [виток самой записки](development/captures/VQ-01/roll.jpg). В Play Mode проверены виртуальная ЛКМ, «Продолжить», шпатель, пар на помосте и оба слоя двери MainRoute. [Проход от входа к витрине](development/captures/VQ-01/grip.mp4). Ручная приёмка открыта.
+
+**[VQ-00 · Аудит и план](development/JOMP_DEVELOPMENT_ROADMAP.md#план-развития-игры) · DONE по решению Codex · 12 декабря 2026.** Исследована исходная версия, сохранены кадры. Эталон — два пролёта «Субботы у арки» в `PavilionConcert`. После проверки смены — стена за углом, перенос в `MainRoute` и общий вход в две независимые смены. [PLAY-106](development/JOMP_NEXT_TASKS.md#play-106) отложен до VQ-14. Ручная художественная и игровая приёмка открыта.
 
 [Аудит с кадрами](development/JOMP_DEVELOPMENT_ROADMAP.md#диагноз-по-игровым-кадрам) · [Художественное решение](development/JOMP_DEVELOPMENT_ROADMAP.md#художественное-решение) · [19 задач и критический путь](development/JOMP_DEVELOPMENT_ROADMAP.md#порядок-работ) · [Карточки для реализации](development/JOMP_NEXT_TASKS.md#следующие-итерации) · [Как принимать работу](development/JOMP_DEVELOPMENT_ROADMAP.md#как-принимать-работу)
 

@@ -6,7 +6,8 @@ namespace JustOneMorePeel
     // strip still supplies the roll and the UVs used by the falling scrap.
     internal sealed class PeelFoldedCorner
     {
-        const int Columns=8, Stride=Columns+1, RimSegments=Columns+5;
+        internal const int Columns=8;
+        const int Stride=Columns+1, RimSegments=Columns+5;
         const float Thickness=.006f;
         readonly int rows;
         readonly Vector3[] points;

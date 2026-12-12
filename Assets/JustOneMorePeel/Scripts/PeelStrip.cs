@@ -30,8 +30,11 @@ namespace JustOneMorePeel
         internal bool HasFold => fold!=null && !covering;
         internal float RollRadius { get; private set; }
         const int rows=24;
+        internal const int OutlineSize=2*(rows+1);
+        internal const int FoldedOutlineSize=OutlineSize+PeelFoldedCorner.Columns-1;
         bool pulling;
         bool liftFromBottom;
+        internal float SeamY => (liftFromBottom ? progress-.5f : .5f-progress)*height;
         int lastDeformFrame=-1;
         static readonly ProfilerMarker DeformMarker=new ProfilerMarker("Poster.Deform");
         public void Prepare()
@@ -62,16 +65,17 @@ namespace JustOneMorePeel
         public void Begin(bool fromBottom=false)
         {
             if(!IsExposed)return;
-            liftFromBottom=fromBottom;
-            // While held we trace to the moving tool contact. Only cook a new
-            // picking surface when the player lets go, not on every pull.
+            // Changing tools must not flip a partly rolled strip to the opposite end.
+            if(progress==0f)liftFromBottom=fromBottom;
+            // The grip owns this strip until release. Keep only obstructions in the ray.
+            paperCollider.enabled=false;
             if(edgeCollider)edgeCollider.sharedMesh=null;
             pulling=true;enabled=true;
         }
         public void End()
         {
             pulling=false;enabled=false;
-            if(edgeCollider && !IsRemoved)SyncPickingSurface();
+            if(!IsRemoved)SyncPickingSurface();
         }
         public void ResetForPoster(PeelGame owner,float w,float h,Vector3 localPosition,Material material,bool visible)
         {
@@ -80,26 +84,25 @@ namespace JustOneMorePeel
             transform.localPosition=localPosition;
             paperCollider.center=Vector3.zero;
             paperCollider.size=new Vector3(width,height,.00002f);
-            bool prepareCorners=visible && !covering && Stack && Stack.GripTopCorners && !edgeCollider;
-            if(prepareCorners && BufferIndex==3)
+            if(visible && !covering && Stack && Stack.GripTopCorners && BufferIndex==3 && fold==null)
                 fold=new PeelFoldedCorner(mesh,rows,uvLeft,uvRight,game.Settings.FoldedPaperEdge);
             paperRenderer.sharedMaterial=material;paperRenderer.enabled=visible;Deform();
-            // AddComponent initially cooks the MeshFilter, so populate the fold first.
-            if(prepareCorners)PrepareCornerPicking();
             SyncPickingSurface();
         }
-        void PrepareCornerPicking()
+        void PreparePickingMesh()
         {
             edgeCollider=gameObject.AddComponent<MeshCollider>();
             edgeCollider.sharedMesh=null;
             // The print is double-sided. Keep both windings so rays hit the
             // outside of a roll, without changing global backface queries.
             edgeCollider.cookingOptions=MeshColliderCookingOptions.None;
-            var face=mesh.triangles;
+            var face=fold!=null ? mesh.triangles : triangles;
             var both=new int[face.Length*2];
             for(int i=0;i<face.Length;i++)both[i]=both[both.Length-1-i]=face[i];
             pickingMesh=new Mesh {name="Double-sided paper grip"};
-            pickingMesh.vertices=mesh.vertices;pickingMesh.uv=mesh.uv;pickingMesh.triangles=both;
+            pickingMesh.vertices=fold!=null ? fold.Points : vertices;
+            pickingMesh.uv=fold!=null ? mesh.uv : uv;
+            pickingMesh.triangles=both;
             // Preserve the print UVs for corner picking. Loose fibres are visual only.
             if(fold!=null && game.Settings.FoldedPaperEdge)
             {
@@ -109,12 +112,40 @@ namespace JustOneMorePeel
         }
         void SyncPickingSurface()
         {
-            paperCollider.enabled=!IsRemoved && (!edgeCollider || covering);
-            if(!edgeCollider)return;
-            edgeCollider.sharedMesh=null;
-            if(IsRemoved || covering)return;
-            pickingMesh.vertices=fold!=null ? fold.Points : vertices;
+            // Back buffers still block the ray, but cannot be picked until the
+            // entire front is gone. A recycled flat strip must drop its old roll.
+            bool shaped=!IsRemoved && !covering && (progress>0f || (Stack && Stack.GripTopCorners));
+            if(edgeCollider)edgeCollider.sharedMesh=null;
+            paperCollider.enabled=!IsRemoved && !shaped;
+            if(!shaped)return;
+            if(!edgeCollider)PreparePickingMesh();
+            else pickingMesh.vertices=fold!=null ? fold.Points : vertices;
             edgeCollider.sharedMesh=pickingMesh;
+        }
+        internal Vector2 RestPoint(RaycastHit hit)
+        {
+            if(hit.collider!=edgeCollider)return transform.InverseTransformPoint(hit.point);
+            // World height on a roll does not identify the material under the tool.
+            var print=hit.textureCoord;
+            return new Vector2((Mathf.InverseLerp(uvLeft,uvRight,print.x)-.5f)*width,
+                (print.y-.5f)*height);
+        }
+        internal void CopyOutlineTo(Vector3[] points)
+        {
+            // Follow both cut edges in opposite directions. The folded top also
+            // has intermediate vertices between the two sides.
+            var surface=HasFold ? fold.Points : vertices;
+            int columns=HasFold ? PeelFoldedCorner.Columns : 1;
+            var matrix=transform.localToWorldMatrix;
+            var offset=transform.forward*-.003f;
+            for(int row=0;row<=rows;row++)
+            {
+                int left=row*(columns+1);
+                points[row]=matrix.MultiplyPoint3x4(surface[left])+offset;
+                points[OutlineSize-1-row]=matrix.MultiplyPoint3x4(surface[left+columns])+offset;
+            }
+            for(int i=1;i<columns;i++)
+                points[OutlineSize-1+i]=matrix.MultiplyPoint3x4(surface[columns-i])+offset;
         }
         public void CopyMeshTo(Mesh destination)
         {

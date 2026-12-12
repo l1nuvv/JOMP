@@ -7,13 +7,16 @@ namespace JustOneMorePeel
     public sealed class PeelPosterOutline : MonoBehaviour
     {
         public PeelPosterStack Selected { get; private set; }
-        LineRenderer line;
+        LineRenderer line,cornerStripLine;
         readonly List<LineRenderer> lines=new List<LineRenderer>();
         readonly List<PeelPosterStack> targets=new List<PeelPosterStack>();
         Material material, precisionMaterial, steamMaterial, cornerMaterial;
         const float OutlineWidth=.009f, SteamOutlineWidth=.013f;
         readonly Vector3[] corners=new Vector3[4];
         readonly Vector3[] edgePoints=new Vector3[16];
+        readonly Vector3[] stripPoints=new Vector3[PeelStrip.OutlineSize];
+        readonly Vector3[] foldedPoints=new Vector3[PeelStrip.FoldedOutlineSize];
+        PeelStrip cardStrip;
         PeelCornerGrip corner;
         void Awake()
         {
@@ -32,21 +35,28 @@ namespace JustOneMorePeel
             lines.Add(line);
         }
         public void SetTarget(PeelPosterStack stack)
-        { corner=default;targets.Clear();if(stack)targets.Add(stack);RefreshLines(); }
+        { corner=default;cardStrip=null;targets.Clear();if(stack)targets.Add(stack);RefreshLines(); }
         public void SetTargets(List<PeelPosterStack> stacks,bool showPrecision=false,bool steam=false)
             => SetTargets(stacks,showPrecision,steam,default);
-        internal void SetTargets(List<PeelPosterStack> stacks,bool showPrecision,bool steam,PeelCornerGrip grip)
-        { corner=grip;targets.Clear();targets.AddRange(stacks);RefreshLines(showPrecision,steam); }
+        internal void SetTargets(List<PeelPosterStack> stacks,bool showPrecision,bool steam,PeelCornerGrip grip,PeelStrip card=null)
+        { corner=grip;cardStrip=card;targets.Clear();targets.AddRange(stacks);RefreshLines(showPrecision,steam); }
+        LineRenderer CreateLine()
+        {
+            var child=new GameObject("Additional poster outline");child.transform.SetParent(transform,false);
+            var extra=child.AddComponent<LineRenderer>();extra.sharedMaterial=material;extra.useWorldSpace=true;extra.loop=true;
+            extra.positionCount=4;extra.numCornerVertices=3;extra.numCapVertices=2;
+            extra.shadowCastingMode=ShadowCastingMode.Off;extra.receiveShadows=false;
+            extra.widthMultiplier=OutlineWidth;
+            return extra;
+        }
         void RefreshLines(bool showPrecision=false, bool steam=false)
         {
             Selected=targets.Count>0?targets[0]:null;
-            while(lines.Count<targets.Count)
-            {
-                var child=new GameObject("Additional poster outline");child.transform.SetParent(transform,false);
-                var extra=child.AddComponent<LineRenderer>();extra.sharedMaterial=material;extra.useWorldSpace=true;extra.loop=true;
-                extra.positionCount=4;extra.numCornerVertices=3;extra.numCapVertices=2;
-                extra.shadowCastingMode=ShadowCastingMode.Off;extra.receiveShadows=false;lines.Add(extra);
-            }
+            while(lines.Count<targets.Count)lines.Add(CreateLine());
+            // Keep the orange grip cue as well as the card's cut edges.
+            bool showBoth=Selected && cardStrip && corner.Strip;
+            if(showBoth && !cornerStripLine)cornerStripLine=CreateLine();
+            if(cornerStripLine)cornerStripLine.enabled=showBoth;
             for(int i=0;i<lines.Count;i++)
             {
                 var current=lines[i];
@@ -70,6 +80,12 @@ namespace JustOneMorePeel
                 if(corner.Strip && selected==corner.Strip.Stack)
                 {
                     DrawCorner(current);
+                    if(cardStrip)DrawStrip(cornerStripLine,cardStrip);
+                    continue;
+                }
+                if(cardStrip && selected==cardStrip.Stack)
+                {
+                    DrawStrip(current,cardStrip);
                     continue;
                 }
                 if(current.positionCount!=corners.Length)current.positionCount=corners.Length;
@@ -81,6 +97,13 @@ namespace JustOneMorePeel
                 corners[2]=selected.transform.TransformPoint(new Vector3(x+w,h,z));
                 corners[3]=selected.transform.TransformPoint(new Vector3(x+w,-h,z));current.SetPositions(corners);
             }
+        }
+        void DrawStrip(LineRenderer current,PeelStrip strip)
+        {
+            var points=strip.HasFold ? foldedPoints : stripPoints;
+            strip.CopyOutlineTo(points);
+            if(current.positionCount!=points.Length)current.positionCount=points.Length;
+            current.SetPositions(points);
         }
         void DrawCorner(LineRenderer current)
         {
