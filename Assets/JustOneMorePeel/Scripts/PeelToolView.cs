@@ -20,18 +20,15 @@ namespace JustOneMorePeel
         readonly Vector3[] fingerSpreadAxis=new Vector3[5];
         int handPose=-1;
         int shownTool=-1;
-        float toolDrawStarted=float.NegativeInfinity;
-        const float ToolDrawDuration=.18f;
+        Vector3 poseFromPosition;
+        Quaternion poseFromRotation;
+        float poseTime, poseDuration, pressure, doorLowering;
+        bool wasWorking, cardAtCorner;
         GameObject card, scraper, steamer;
         ParticleSystem steam, wallSteam;
         Material steamMaterial;
         Texture2D steamTexture;
         float wallSteamBudget;
-        float gripBlend, doorLowering;
-        Vector3 contactInView;
-        bool wasWorkingWithCard, cardAtCorner;
-        float cardContactStarted = float.NegativeInfinity;
-        const float CardContactDuration = .09f;
         float detachTime=float.NegativeInfinity, detachStrength;
         const float DetachRise=.035f, DetachSettle=.16f;
         public void Initialize(PeelGame owner, GameObject cardPrefab, GameObject scraperPrefab, GameObject steamerPrefab)
@@ -50,13 +47,13 @@ namespace JustOneMorePeel
             scraper=Instantiate(scraperPrefab,tool,false);
             steamer=Instantiate(steamerPrefab,tool,false);steamer.SetActive(false);
             var emitter=new GameObject("Steam nozzle");emitter.transform.SetParent(tool,false);
-            emitter.transform.localPosition=new Vector3(0,.215f,-.015f);
+            emitter.transform.localPosition=Nozzle;
             emitter.transform.localRotation=Quaternion.Euler(-90,0,0);
             steam=emitter.AddComponent<ParticleSystem>();
-            var main=steam.main;main.startLifetime=.35f;main.startSpeed=.6f;main.startSize=.055f;
+            var main=steam.main;main.startLifetime=JetLifetime;main.startSpeed=JetLength/JetLifetime;main.startSize=.033f;
             main.startColor=new Color(.85f,.94f,1,.2f);main.maxParticles=40;main.playOnAwake=false;
             var emission=steam.emission;emission.rateOverTime=35;
-            var shape=steam.shape;shape.shapeType=ParticleSystemShapeType.Cone;shape.angle=14;shape.radius=.02f;
+            var shape=steam.shape;shape.shapeType=ParticleSystemShapeType.Cone;shape.angle=8;shape.radius=.011f;
             steamMaterial=new Material(Resources.Load<Shader>("PeelSteam"));
             ConfigureSteamRenderer(steam);
             steam.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -133,43 +130,52 @@ namespace JustOneMorePeel
             handPose = pose;
             ResetForearm();
 
-            bool pinching=pose==0, steaming=pose==2;
-            Vector3 across=pinching ? new Vector3(-1f,1.10f,.18f)
-                : steaming ? new Vector3(.91f,.33f,.32f) : new Vector3(-1f,.32f,.16f);
-            Vector3 palm=steaming ? new Vector3(.22f,0f,-1f) : new Vector3(-.16f,0f,-1f);
-            hand.localRotation=Quaternion.LookRotation(across,palm)*Quaternion.Inverse(modelGripFrame);
-            Vector3 grip;
-            Vector3 anchor=gripInModel;
-            switch(pose)
+            // Directions in prefab space. Each socket was fitted against the weighted
+            // finger pads at the imported scale, not against the bone tips.
+            Vector3 forward, palm, socket;
+            switch (pose)
             {
                 case 0:
-                    // The thumb and index pads straddle the outer corner of the card.
-                    FlexFinger(0,new Vector3(46,21,3),13f);
-                    FlexFinger(1,new Vector3(42,53,24));
-                    FlexFinger(2,new Vector3(49,60,29));
-                    FlexFinger(3,new Vector3(55,64,34));
-                    FlexFinger(4,new Vector3(13,8,16));
-                    anchor=hand.InverseTransformPoint((fingers[0,3].position+fingers[4,3].position)*.5f);
-                    grip=new Vector3(.034f,.010f,0f);
+                    // The thumb braces the printed face. The index rests on its reverse.
+                    forward = new Vector3(-.63790f, .71871f, .27665f);
+                    palm = new Vector3(-.37643f, .02240f, -.92618f);
+                    socket = new Vector3(.04056f, -.01344f, .02051f);
+                    FlexFinger(0, new Vector3(52.15f, 39.50f, 5.95f), 12.26f);
+                    FlexFinger(4, new Vector3(23.74f, 14.54f, 36.12f), 15.11f);
                     break;
                 case 1:
-                    FlexFinger(0,new Vector3(20,34,26));
-                    FlexFinger(1,new Vector3(31,43,30));
-                    FlexFinger(2,new Vector3(22,44,32));
-                    FlexFinger(3,new Vector3(20,34,24));
-                    FlexFinger(4,new Vector3(4,35,44),45f);
-                    grip=new Vector3(0f,-.111f,0f);
+                    // Across the 32 x 26 mm waist, thumb above the other fingers.
+                    forward = new Vector3(-.94629f, .23802f, .21881f);
+                    palm = new Vector3(-.21900f, .02600f, -.97538f);
+                    socket = new Vector3(.01837f, -.07360f, .00245f);
+                    FlexFinger(0, new Vector3(22.34f, 26.25f, 30.85f), 1.15f);
+                    FlexFinger(1, new Vector3(28.78f, 46.01f, 38.27f), .65f);
+                    FlexFinger(2, new Vector3(27.46f, 41.56f, 31.15f), .16f);
+                    FlexFinger(3, new Vector3(14.91f, 32.46f, 24.65f), .82f);
+                    FlexFinger(4, new Vector3(1.49f, 32.12f, 39.46f), 12.11f);
                     break;
                 default:
-                    FlexFinger(0,new Vector3(30,43,29));
-                    FlexFinger(1,new Vector3(26,42,31));
-                    FlexFinger(2,new Vector3(19,31,21),3f);
-                    FlexFinger(3,new Vector3(28,75,38),-1f);
-                    FlexFinger(4,new Vector3(4,2,44),-15f);
-                    grip=new Vector3(0f,-.100f,.085f);
+                    // Thumb and index flank the trigger at the top of the rear loop.
+                    forward = new Vector3(-.98384f, .13842f, -.11353f);
+                    palm = new Vector3(.12035f, .04191f, -.99185f);
+                    socket = new Vector3(.02172f, -.06524f, .09945f);
+                    FlexFinger(0, new Vector3(20.02f, 28.36f, 30.60f), 1.44f);
+                    FlexFinger(1, new Vector3(25.52f, 43.65f, 37.40f), .51f);
+                    FlexFinger(2, new Vector3(23.15f, 37.89f, 29.72f), -.50f);
+                    FlexFinger(3, new Vector3(8.65f, 24.85f, 21.55f), 2.09f);
+                    FlexFinger(4, new Vector3(4.18f, 33.49f, 41.03f), 14.19f);
                     break;
             }
-            hand.localPosition=grip-hand.localRotation*Vector3.Scale(anchor,hand.localScale);
+            hand.localRotation = Quaternion.LookRotation(forward, palm) * Quaternion.Inverse(modelGripFrame);
+            hand.localPosition = socket - hand.localRotation * Vector3.Scale(gripInModel, hand.localScale);
+        }
+
+        void BraceCard(float pressure)
+        {
+            // Keep the pinch fixed. The free fingers tuck in as the glue holds.
+            FlexFinger(1, new Vector3(35.08f, 47.92f, 20.64f) + Vector3.one * pressure, .08f);
+            FlexFinger(2, new Vector3(42, 53, 21) + new Vector3(3, 4, 2) * pressure);
+            FlexFinger(3, new Vector3(45.87f, 56.17f, 25.77f) + new Vector3(4, 5, 3) * pressure);
         }
 
         void FlexFinger(int digit,Vector3 angles,float spread=0f)
@@ -224,19 +230,36 @@ namespace JustOneMorePeel
             wrist.localRotation=wristRestRotation;
         }
 
-        void AlignForearm(bool usingScraper)
+        void AlignForearm(float pressure)
         {
-            if(!hand)return;
+            if (!hand) return;
             ResetForearm();
-            Vector3 wristPoint=wrist.position;
-            Quaternion wristRotation=wrist.rotation;
-            // Guide the sleeve back toward the player's elbow while keeping the grip fixed.
-            Vector3 elbowInView = usingScraper ? new Vector3(.28f, -.50f, .07f) : new Vector3(.48f, -.40f, .16f);
-            Vector3 elbow=transform.TransformPoint(elbowInView);
-            Quaternion bend=Quaternion.FromToRotation(wristPoint-forearm.position,wristPoint-elbow);
-            forearm.rotation=Quaternion.RotateTowards(Quaternion.identity,bend,usingScraper ? 55f : 24f)*forearm.rotation;
-            forearm.position+=wristPoint-wrist.position;
-            wrist.rotation=wristRotation;
+            Vector3 wristPoint = wrist.position;
+            Quaternion wristRotation = wrist.rotation;
+            Vector3 wristInView = transform.InverseTransformPoint(wristPoint);
+            float pitch = Vector3.Dot(transform.forward, Vector3.up);
+            Vector3 elbow = new Vector3(.46f + .045f * pressure, -.49f - .13f * pitch, .14f);
+            Vector3 natural = transform.InverseTransformDirection(wristPoint - forearm.position).normalized;
+            Vector3 direction = Vector3.RotateTowards(-natural, (elbow - wristInView).normalized,
+                48f * Mathf.Deg2Rad, 0f);
+
+            // Keep the entire open end of the sleeve outside the lower frustum
+            // plane, even looking up at the rail. Length and radius include the
+            // 0.91 scale of FPS_Hand. Slide along the plane before bending further.
+            const float sleeveLength = .427f, hemRadius = .056f;
+            float halfFov = game.view.fieldOfView * .5f * Mathf.Deg2Rad;
+            var down = new Vector3(0f, -Mathf.Cos(halfFov), -Mathf.Sin(halfFov));
+            float minimum = Mathf.Clamp01((hemRadius - Vector3.Dot(down, wristInView)) / sleeveLength);
+            if (Vector3.Dot(direction, down) < minimum)
+            {
+                Vector3 along = Vector3.ProjectOnPlane(direction, down).normalized;
+                direction = down * minimum + along * Mathf.Sqrt(1f - minimum * minimum);
+            }
+
+            forearm.rotation = Quaternion.FromToRotation(forearm.position - wristPoint,
+                transform.TransformDirection(direction)) * forearm.rotation;
+            forearm.position += wristPoint - wrist.position;
+            wrist.rotation = wristRotation;
         }
 
         void CreateWallSteam()
@@ -335,92 +358,137 @@ namespace JustOneMorePeel
             detachTime=Time.time;
         }
 
+        static readonly Vector3 CardCorner = new Vector3(-.039f, .053f, 0f);
+        static readonly Vector3 BladeEdge = new Vector3(0f, .198f, 0f);
+        static readonly Vector3 Nozzle = new Vector3(0f, .212f, -.015f);
+        const float JetLength = .126f;
+        const float JetLifetime = .18f;
+
         void UpdateToolPose()
         {
-            if(!game||!tool)return;
-            bool working=game.IsPeeling;
-            tool.gameObject.SetActive(Cursor.lockState==CursorLockMode.Locked && !game.PavilionFinished);
-            if(!tool.gameObject.activeSelf)detachTime=float.NegativeInfinity;
-            bool useSteam=game.toolLevel>0 && game.activeTool==1 && game.SteamAvailable;
-            bool useCard=game.EquippedToolLevel==0;
-            if(steamer.activeSelf!=useSteam)steamer.SetActive(useSteam);
-            if(scraper.activeSelf!=(!useSteam && !useCard))scraper.SetActive(!useSteam && !useCard);
-            if(card.activeSelf!=useCard)card.SetActive(useCard);
-            bool workingWithCard = working && useCard;
-            if (workingWithCard && !wasWorkingWithCard)
+            if (!game || !tool) return;
+            bool visible = Cursor.lockState == CursorLockMode.Locked && !game.PavilionFinished;
+            tool.gameObject.SetActive(visible);
+            if (!visible)
             {
-                cardAtCorner=game.WorkingStacks.Count>0 && game.WorkingStacks[0].GripTopCorners;
-                gripBlend = 1f;
-                cardContactStarted = Time.time;
+                shownTool = -1;
+                return;
             }
-            wasWorkingWithCard = workingWithCard;
-            gripBlend=Mathf.MoveTowards(gripBlend,working?1f:0f,Time.deltaTime/.12f);
-            float eased=gripBlend*gripBlend*(3f-2f*gripBlend);
-            if(working)
-                contactInView=transform.InverseTransformPoint(game.ToolContactPoint);
-            var rest=useCard?new Vector3(.19f,-.163f,.49f):new Vector3(.30f,-.147f,.56f);
-            if(useSteam)
-                rest+=new Vector3(-.02f,0f,.04f);
-            bool openingDoor=!working && !useCard && !useSteam && game.CanOpenMainRouteDoor;
-            doorLowering=Mathf.MoveTowards(doorLowering,openingDoor ? 1f : 0f,Time.deltaTime/.16f);
-            if(!useCard && !useSteam)rest+=new Vector3(.08f,-.16f,0f)*doorLowering;
-            int selectedTool=useCard ? 0 : useSteam ? 2 : 1;
-            if(tool.gameObject.activeSelf && shownTool!=selectedTool)
+            bool working = game.IsPeeling;
+            bool useSteam = game.toolLevel > 0 && game.activeTool == 1 && game.SteamAvailable;
+            bool useCard = game.EquippedToolLevel == 0;
+            int selected = useCard ? 0 : useSteam ? 2 : 1;
+            bool changed = shownTool != selected;
+            if (changed)
             {
-                shownTool=selectedTool;
-                toolDrawStarted=Time.time;
-                detachTime=float.NegativeInfinity;
+                shownTool = selected;
+                card.SetActive(useCard);
+                scraper.SetActive(selected == 1);
+                steamer.SetActive(useSteam);
+                SetHandGrip(selected);
+                detachTime = float.NegativeInfinity;
+                doorLowering = 0f;
+                pressure = 0f;
             }
-            SetHandGrip(selectedTool);
-            float drawOffset=1f-Mathf.SmoothStep(0f,1f,(Time.time-toolDrawStarted)/ToolDrawDuration);
-            if (useCard) drawOffset *= 1f - eased;
-            bool cornerPose=useCard && cardAtCorner;
-            float tension=game.PullTension;
-            float tremble=working && !cornerPose ? Mathf.Sin(Time.time*19)*.0012f*(1f-tension) : 0f;
-            float age=Time.time-detachTime;
-            float rise=cornerPose ? PeelAudioController.CardSnapTime : DetachRise;
-            float recoil=age<rise ? Mathf.SmoothStep(0f,1f,age/rise)
-                : Mathf.SmoothStep(1f,0f,(age-rise)/DetachSettle);
-            recoil*=detachStrength;
-            var idleRotation=useSteam
-                ? Quaternion.Euler(51f,-5f,26f)*Quaternion.AngleAxis(123f,Vector3.up)
-                : Quaternion.Euler(19f,9f,23f);
-            var pressRotation=useSteam
-                ? Quaternion.Euler(63f,-3f,19f)*Quaternion.AngleAxis(123f,Vector3.up)
-                : Quaternion.Euler(useCard ? 36f : 22f,12f,24f);
+
+            bool openingDoor = selected == 1 && !working && game.CanOpenMainRouteDoor;
+            doorLowering = Mathf.MoveTowards(doorLowering, openingDoor ? 1f : 0f, Time.deltaTime / .16f);
+            pressure = Mathf.MoveTowards(pressure, working ? game.PullTension : 0f, Time.deltaTime / .065f);
+            if (useCard && hand) BraceCard(pressure);
+
+            Vector3 rest = useCard ? new Vector3(.263f, -.205f, .51f)
+                : useSteam ? new Vector3(.323f, -.255f, .63f)
+                : new Vector3(.355f, -.296f, .565f) + new Vector3(.08f, -.16f, 0f) * doorLowering;
+            Quaternion idle = useCard ? Quaternion.Euler(22f, 21f, 15f)
+                : useSteam ? Quaternion.Euler(44f, -26f, 5f) * Quaternion.AngleAxis(37f, Vector3.up)
+                : Quaternion.Euler(21f, 3f, 17f);
+
+            if (changed || working != wasWorking)
+            {
+                // A switch cannot inherit a paper contact or kick from the previous tool.
+                poseFromPosition = changed ? rest + Vector3.down * .28f : tool.localPosition;
+                poseFromRotation = changed ? idle : tool.localRotation;
+                poseTime = 0f;
+                poseDuration = working ? (useCard ? .085f : useSteam ? .12f : .10f)
+                    : changed ? .18f : useSteam ? .23f : .17f;
+                if (working)
+                    cardAtCorner = useCard && game.WorkingStacks.Count > 0 && game.WorkingStacks[0].GripTopCorners;
+                wasWorking = working;
+            }
+            poseTime += Time.deltaTime;
+            float blend = Mathf.SmoothStep(0f, 1f, poseTime / poseDuration);
+            Vector3 position = rest;
+            Quaternion rotation = idle;
+            if (working)
+            {
+                Vector3 contact = transform.InverseTransformPoint(game.ToolContactPoint);
+                if (contact.z > .01f)
+                    SolveContact(contact, useCard, useSteam, out position, out rotation);
+            }
+
+            float arc = 4f * blend * (1f - blend);
+            position = Vector3.Lerp(poseFromPosition, position, blend) + new Vector3(.008f, -.021f, -.026f) * arc;
+            rotation = Quaternion.Slerp(poseFromRotation, rotation, blend);
+            if (!working)
+            {
+                float age = Time.time - detachTime;
+                float rise = cardAtCorner ? PeelAudioController.CardSnapTime : DetachRise;
+                float recoil = age < rise ? Mathf.SmoothStep(0f, 1f, age / rise)
+                    : Mathf.SmoothStep(1f, 0f, (age - rise) / DetachSettle);
+                recoil *= detachStrength;
+                position += new Vector3(.012f, -.009f, -.031f) * recoil;
+                rotation *= Quaternion.Euler(-7f * recoil, 0f, (useCard ? -5f : 4f) * recoil);
+            }
+
+            tool.SetLocalPositionAndRotation(position, rotation);
+            AlignForearm(pressure);
+            bool spraying = working && useSteam;
+            if (spraying && !steam.isPlaying) steam.Play();
+            if (!spraying && steam.isPlaying) steam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        void SolveContact(Vector3 contact, bool useCard, bool useSteam,
+            out Vector3 position, out Quaternion rotation)
+        {
+            float slope = contact.y / contact.z;
+            float low = Mathf.SmoothStep(0f, 1f, -slope / .45f);
+            float seat = Mathf.SmoothStep(0f, 1f, (poseTime - poseDuration * .5f) / .15f);
+            Vector3 edge;
+            float depth;
             if (useCard)
             {
-                float contactRoll = Mathf.SmoothStep(cornerPose ? 0f : 20f, cornerPose ? -12f : 0f,
-                    (Time.time - cardContactStarted) / CardContactDuration);
-                pressRotation = Quaternion.AngleAxis(contactRoll, Vector3.forward) * pressRotation;
+                // Roll onto the clipped corner, away from the newly exposed drawing.
+                edge = CardCorner;
+                depth = .545f;
+                rotation = Quaternion.Euler(33f + 11f * seat - 8f * pressure,
+                    27f + 8f * pressure, 18f - 15f * seat - 9f * pressure + 17f * low);
             }
-            // Apply pressure around the registered tip, before solving for the wrist.
-            if(tension>0f)
-                pressRotation=Quaternion.Euler(-9f*tension,0,(useCard ? -13f : 9f)*tension)*pressRotation;
-            var position=rest;
-            if(eased>0f && contactInView.z>.01f)
+            else if (useSteam)
             {
-                // Register the near-camera working edge with the exact point on the curled sheet.
-                // Midpoint of the clipped corner on the expired pass.
-                Vector3 tip=cornerPose ? new Vector3(-.039f,.053f,0f)
-                    : useCard ? new Vector3(-.040f,.056f,0f)
-                    : useSteam ? new Vector3(0f,.212f,-.015f) : new Vector3(0f,.198f,0f);
-                float depth=Mathf.Min(useCard ? .41f : useSteam ? .82f : .72f,contactInView.z-.012f);
-                var contactPose=contactInView*(depth/contactInView.z)-pressRotation*tip;
-                position=Vector3.Lerp(rest,contactPose,eased);
-                // Clear the curled edge on the way between contact and rest.
-                float clearance = 4f * eased * (1f - eased);
-                position += new Vector3(0f, -.04f, -.03f) * clearance;
+                // A small sweep about the end of the jet keeps the tank off the group.
+                float sweep = Mathf.Sin(game.GripProgress * Mathf.PI * 2f);
+                edge = Nozzle + Vector3.up * JetLength;
+                depth = .915f;
+                rotation = Quaternion.Euler(48f + 6f * seat + 3f * sweep, -27f - 7f * sweep, 2f)
+                    * Quaternion.AngleAxis(36f, Vector3.up);
             }
-            position+=new Vector3(0,tremble*eased-.012f*recoil-.105f*drawOffset,-.026f*recoil);
-            tool.localPosition=position;
-            tool.localRotation=Quaternion.Slerp(idleRotation,pressRotation,eased)
-                *Quaternion.Euler(-7f*recoil,0,3f*recoil);
-            AlignForearm(!useCard && !useSteam);
+            else
+            {
+                // Lead with the flat bevel. Turn the handle out of the way at a low seam.
+                edge = BladeEdge;
+                depth = .79f + .10f * low;
+                float pitch = 15f + 11f * seat + 9f * pressure;
+                float roll = 8f + 37f * low + 5f * pressure;
+                float yaw = Mathf.Atan(Mathf.Sin(pitch * Mathf.Deg2Rad)
+                    * Mathf.Tan(roll * Mathf.Deg2Rad)) * Mathf.Rad2Deg;
+                rotation = Quaternion.Euler(pitch, yaw, roll);
+            }
 
-            bool spraying=working&&useSteam;
-            if(spraying&&!steam.isPlaying)steam.Play();
-            if(!spraying&&steam.isPlaying)steam.Stop();
+            // The first-person model stays near the camera. Change depth along the
+            // sight line so the tip stays on the moving fold at either aspect ratio.
+            float frameLimit = (useCard ? .48f : .68f) / Mathf.Max(.1f, .70f + slope);
+            depth = Mathf.Min(depth, Mathf.Min(frameLimit, contact.z - .012f));
+            position = contact * (depth / contact.z) - rotation * edge;
         }
         void OnDestroy()
         {

@@ -52,9 +52,9 @@ def export(name):
 m=bpy.data.materials.new('CardPlastic');m.diffuse_color=(.75,.73,.63,1);M['CardPlastic']=m
 outline=[]
 for cx,cy,start in [(.039,.053,0),(-.039,.053,90),(-.039,.007,180),(.039,.007,270)]:
-    if start==90:
-        # The yard office clips one corner when a pass expires.
-        outline.extend([(-.035,.057),(-.043,.049)])
+    if start==0:
+        # Import reflects X. The clipped upper left corner in Unity meets the paper.
+        outline.extend([(.043,.049),(.035,.057)])
         continue
     for step in range(9):
         a=math.radians(start+step*90/8);outline.append((cx+.004*math.cos(a),cy+.004*math.sin(a)))
@@ -80,28 +80,40 @@ def blade_section(name, stations, material):
                 faces.append((a,b,b+6,a+6))
     faces.extend([tuple(range(5,-1,-1)),tuple(range(len(verts)-6,len(verts)))])
     return mesh(name,verts,faces,material)
-grind=(.186,.088,.0010,.0013)
-blade_section('Forged blade',[(-.015,.013,.002,.0038),(.028,.018,.0019,.0042),
-    (.070,.036,.0016,.0038),(.163,.085,.0011,.0018),(.177,.088,.0011,.0015),grind],'Steel')
-blade_section('Ground cutting bevel',[grind,(.198,.0875,.00018,.00022)],'Edge')
-lathe('Contoured rubber handle',[(-.205,.018,.012),(-.2,.024,.017),(-.17,.027,.018),(-.105,.022,.016),(-.045,.027,.018),(-.025,.021,.016),(-.019,.018,.012)],'Grip')
-lathe('Steel ferrule',[(-.028,.022,.016),(-.008,.022,.016),(.002,.016,.011)],'Steel')
-for y in [-.17,-.068]:
-    ob=lathe('Flush handle rivet',[(-.001,.004,.004),(.001,.004,.004)],'Steel')
-    ob.rotation_euler[0]=math.pi/2;ob.location=(0,y,-.018)
-for y in [-.13,-.12,-.11,-.10]:
-    lathe('Moulded grip rib',[(y,.023,.0165),(y+.002,.023,.0165)],'Rubber')
+grind=(.188,.071,.0009,.0011)
+blade_section('Forged blade',[(.010,.011,.002,.0038),(.039,.014,.0019,.0042),
+    (.075,.028,.0016,.0038),(.157,.066,.0011,.0018),(.174,.071,.0011,.0015),grind],'Steel')
+blade_section('Ground cutting bevel',[grind,(.198,.070,.00018,.00022)],'Edge')
+# 32 x 26 mm oval under the fingers, with stops either side of the grip.
+lathe('Contoured rubber handle',[(-.154,.011,.009),(-.153,.016,.012),(-.149,.019,.014),
+    (-.144,.020,.015),(-.135,.019,.014),(-.114,.016,.013),(-.023,.016,.013),
+    (-.017,.018,.014),(-.012,.019,.015),(-.005,.018,.014),(.001,.016,.012)],'Grip')
+lathe('Steel ferrule',[(-.002,.016,.013),(.001,.017,.013),(.010,.016,.012),
+    (.014,.015,.010),(.019,.012,.006)],'Steel')
+for y in [-.142,-.011]:
+    ob=lathe('Flush handle rivet',[(-.001,.003,.003),(.0005,.003,.003)],'Steel')
+    ob.rotation_euler[0]=math.pi/2;ob.location=(0,y,-.0148)
+for i in range(4):
+    y=-.132+i*.005
+    lathe('Moulded grip rib',[(y,.0192-i*.0007,.0146-i*.00022),
+        (y+.0018,.019-i*.0007,.0145-i*.00022)],'Rubber')
 export('Scraper')
-# Compact wallpaper steamer: oval reservoir, seam, cap, swept handle and perforated shoe.
-lathe('Oval enamel reservoir',[(-.157,.029,.023),(-.151,.044,.032),(-.135,.052,.038),
-    (-.074,.056,.042),(.017,.061,.046),(.073,.057,.042),(.100,.046,.035),
-    (.116,.035,.029),(.126,.027,.024)],'Enamel',center=(0,0,-.025))
-lathe('Reservoir seam',[(.015,.061,.046),(.018,.062,.047),(.021,.061,.046)],'Rubber',center=(0,0,-.025))
-# Continuous oval grip with two curved returns into the shell and clearance for the glove.
-grip_path=[(-.138,-.021,.023,.012),(-.151,.012,.021,.013),(-.158,.044,.020,.014),
-    (-.154,.067,.023,.015),(-.143,.077,.025,.016),(-.120,.080,.025,.017),
-    (-.064,.078,.022,.016),(-.019,.071,.024,.017),(.005,.064,.026,.018),
-    (.024,.048,.027,.019),(.034,.026,.027,.018),(.037,.000,.024,.017)]
+# The lighter shoulder leaves the nozzle stem visible. A rolled base and an
+# asymmetric filler cap distinguish the enamel tank from the rubber return.
+lathe('Oval enamel reservoir',[(-.147,.024,.018),(-.145,.035,.025),(-.138,.040,.030),
+    (-.129,.042,.032),(-.116,.044,.033),(-.052,.048,.036),(.008,.048,.036),
+    (.030,.046,.035),(.052,.042,.032),(.070,.035,.028),(.086,.023,.022),
+    (.096,.019,.018),(.101,.016,.016)],'Enamel',center=(0,0,-.026))
+lathe('Reservoir seam',[(.008,.048,.036),(.009,.049,.037),(.013,.049,.037),
+    (.014,.048,.036)],'Rubber',center=(0,0,-.026))
+# 28 x 30 mm oval straight through the four fingers. Both returns curve
+# outside the knuckles, clearing the thumb and the trigger.
+grip_path=[(-.123,-.019,.021,.014),(-.134,.011,.018,.013),(-.139,.040,.017,.012),
+    (-.138,.063,.017,.012),(-.134,.077,.017,.013),(-.127,.085,.016,.014),
+    (-.119,.088,.015,.015),(-.112,.089,.014,.015),(-.016,.089,.014,.015),
+    (-.002,.088,.015,.015),(.011,.084,.016,.015),(.022,.077,.017,.014),
+    (.030,.065,.018,.014),(.035,.048,.019,.014),(.038,.026,.020,.015),
+    (.040,-.008,.022,.017)]
 verts=[]; faces=[]; sides=24
 for i,(y,z,rx,r) in enumerate(grip_path):
     prev=grip_path[max(0,i-1)]; following=grip_path[min(i+1,len(grip_path)-1)]
@@ -115,11 +127,15 @@ for i,(y,z,rx,r) in enumerate(grip_path):
 faces.extend([tuple(reversed(range(sides))),tuple(range(len(verts)-sides,len(verts)))])
 handle=mesh('Swept rear handle',verts,faces,'Grip')
 for p in handle.data.polygons:p.use_smooth=len(p.vertices)==4
-lathe('Filler cap',[(.105,.013,.013),(.115,.016,.016),(.122,.016,.016),(.125,.014,.014)],'Rubber',center=(.014,0,-.046))
-lathe('Nozzle neck',[(.13,.013,.013),(.19,.013,.013)],'Steel',center=(0,0,-.015))
-lathe('Broad steam shoe',[(.18,.028,.016),(.193,.079,.025),(.205,.079,.025),(.211,.073,.023)],'Steel',center=(0,0,-.015))
-for x in [-.05,-.025,0,.025,.05]:
+lathe('Filler cap',[(.062,.011,.011),(.068,.013,.013),(.077,.013,.013),
+    (.079,.011,.011)],'Rubber',center=(.012,0,-.048))
+lathe('Nozzle neck',[(.085,.014,.014),(.104,.015,.015),(.110,.011,.011),
+    (.167,.011,.011),(.170,.014,.014),(.184,.014,.014)],'Steel',center=(0,0,-.015))
+lathe('Broad steam shoe',[(.179,.020,.012),(.184,.039,.017),(.193,.058,.019),
+    (.198,.061,.020),(.205,.061,.020),(.211,.057,.018)],'Steel',center=(0,0,-.015))
+for x in [-.044,-.022,0,.022,.044]:
     lathe('Steam port',[(.211,.003,.003),(.212,.003,.003)],'Rubber',center=(x,0,-.015),segments=12)
-plate('Brass trigger',[(-.012,-.059),(.012,-.059),(.014,-.034),(.010,-.024),(-.010,-.024),(-.014,-.034)],.014,'Edge',z=.060,bevel=.003)
+plate('Brass trigger',[(-.002,-.042),(.007,-.042),(.012,-.035),(.011,-.019),
+    (.008,-.012),(-.002,-.012)],.014,'Edge',z=.072,bevel=.002)
 export('Steamer')
 print('TOOLS_EXPORTED:', ', '.join(sorted(requested)) if requested else 'Card, Scraper, Steamer')
