@@ -21,6 +21,7 @@ namespace JustOneMorePeel
         [SerializeField] private float firstLayerOffset;
         [SerializeField] private bool scatteredLayers;
         [SerializeField] private bool precisionWork;
+        [SerializeField] private bool gripTopCorners;
         [SerializeField] private PeelStrip[] front;
         [SerializeField] private PeelStrip[] back;
         [SerializeField, HideInInspector] private string persistentId;
@@ -69,6 +70,7 @@ namespace JustOneMorePeel
         }
         public int PosterCount => posterCount;
         public bool PrecisionWork => precisionWork;
+        internal bool GripTopCorners => gripTopCorners;
         public string PersistentId => persistentId;
         public int ClearedPosters { get; private set; }
         public int RemainingPosters => posterCount-ClearedPosters;
@@ -173,7 +175,7 @@ namespace JustOneMorePeel
             foreach(var strip in strips)
             {
                 var renderer=strip.PaperRenderer;
-                bool flat=!strip.IsRemoved && strip.progress==0;
+                bool flat=!strip.IsRemoved && strip.progress==0 && !strip.HasFold;
                 renderer.enabled=!strip.IsRemoved && !flat;
                 if(!flat)continue;
 

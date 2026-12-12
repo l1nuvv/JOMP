@@ -31,6 +31,7 @@ namespace JustOneMorePeel
         public bool steamUnlocked;
         public bool steamExpanded;
         public float reach=3.4f;
+        [SerializeField] private LayerMask peelRayLayers=Physics.DefaultRaycastLayers;
         public const int SteamCost=PeelProgressionController.SteamCost;
         [SerializeField, Min(1)] int steamPrice=SteamCost;
         public int SteamPrice => steamPrice;
@@ -184,7 +185,7 @@ namespace JustOneMorePeel
             save=new PeelSaveCoordinator(this,()=>WorldSavePath(),saveScene,stacks,TotalPosters,Settings,routePrototype,basementLight,pavilion,hub);
             if(archiveIssueSlice && paperDropOff)
                 paperSave=new PeelSaveCoordinator(this,()=>WorldSavePath(true),PeelWorldSave.PaperCollectionScene,stacks,TotalPosters,Settings,null,null);
-            interaction.Initialize(audio,wallVisibility,posterField,Outline,Scraps,screenController.SetLookFrozen,
+            interaction.Initialize(audio,wallVisibility,posterField,Outline,Scraps,peelRayLayers,screenController.SetLookFrozen,
                 detached=>PaperDetached?.Invoke(detached));
             ui=new PeelGameUI(this,interaction,save,paperSave,routePrototype,areaExperiment,basementLight,view,pavilion,hub,noticeCabinet);
             progression=new PeelProgressionController(SteamPrice,Release,SavePurchase,NotifyProgression,ui.ShowPayout

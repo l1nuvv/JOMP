@@ -15,7 +15,7 @@ The configured Windows entry scene at build index 0 is [MainRoute](../Assets/Jus
 - PeelPosterStack: authored depth per patch, initial front/back notice designs and a deterministic older-design sequence. Two four-strip buffers are reused; logical depth is integer state. A combined mesh contains deeper sheets; its non-convex MeshCollider blocks targeting through visible lower paper. The collider is rebound when the mesh changes and disabled when empty.
 - PeelStrip: reusable deformable geometry, cached renderer/collider, idempotent removal within the current poster. An underlying buffer cannot become exposed through a missing front strip.
 - PeelScrapPool: 32 preallocated meshes/objects with no colliders. Starter tearing emits strips; an intact scraper/steam poster emits one full-sheet visual. A partly torn poster retains its missing parts.
-- PeelPosterOutline: one closed LineRenderer around the whole reachable top poster under the ray. Occluded/out-of-range targets and menus clear selection.
+- PeelPosterOutline uses a closed LineRenderer per selected poster. Ordinary targets show the whole sheet. On a corner grip the primary line follows the selected patch of paper. Occluded or out-of-range targets and menus clear selection.
 - PeelToolView: three Blender-authored prefab views (card, scraper, steam), selected by upgrade/tool state. Shared imported meshes/materials; steam particles at the nozzle.
 - PeelWorkbench: marker on the imported tool-cart collider.
 - StarterAssets.FirstPersonController / StarterAssetsInputs: existing movement, look, cursor and focus integration.
@@ -39,6 +39,8 @@ UI remains IMGUI prototype. `ThreeAreaPrototype` has a versioned world autosave 
 `PavilionMural` uses route key `pavilion` and file `pavilion-save-v1.json`. Stable `pavilion.bay*` stack IDs restore completed sheets and the current strip progress. The HUD derives remaining sheets from restored stack counts. In this slot `lightOn` records the final switch. Save validation requires all sheets clear when the light is on. Activating the switch checkpoints both copies through the existing save coordinator.
 
 `PavilionConcert` sets `PeelPavilion.concertShift` to select `pavilion-concert`. The twelve fixed prints use stable `concert.left.*` and `concert.right.*` IDs. The shift uses the same strip and final light checks as `PavilionMural`. For all three pavilion scenes, `PeelGame.PavilionSaveId` supplies both the key for validation and the filename stem before `-save-v1.json`. The hub component takes precedence.
+
+Only `concert.left.bellows` enables `PeelPosterStack.gripTopCorners`. `PeelCornerGrip` derives the free corners from exposed strips and progress, including after Continue. The right strip uses `PeelFoldedCorner` instead of the flat batch. Picking uses both faces of the resting mesh. During a grip the collider is detached and the visibility ray follows the moving contact. Release rebuilds the picking surface. The scene's `peelRayLayers` excludes layer 8, occupied by the two player colliders. Keep rails and other occluders on a layer visible to these rays.
 
 `PavilionHub` uses route key `pavilion-hub` and file `pavilion-hub-save-v1.json`. It reuses the pavilion stacks and switch. The existing `paper` payload holds bundle capacity, items and undelivered value, and a successful hand-in checkpoints bundle and balance together. The shop keeps the pavilion's paid tool progression. The archive paper trial uses its own slot and controls.
 

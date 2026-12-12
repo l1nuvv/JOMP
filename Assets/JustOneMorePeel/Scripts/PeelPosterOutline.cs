@@ -10,9 +10,11 @@ namespace JustOneMorePeel
         LineRenderer line;
         readonly List<LineRenderer> lines=new List<LineRenderer>();
         readonly List<PeelPosterStack> targets=new List<PeelPosterStack>();
-        Material material, precisionMaterial, steamMaterial;
+        Material material, precisionMaterial, steamMaterial, cornerMaterial;
         const float OutlineWidth=.009f, SteamOutlineWidth=.013f;
         readonly Vector3[] corners=new Vector3[4];
+        readonly Vector3[] edgePoints=new Vector3[16];
+        PeelCornerGrip corner;
         void Awake()
         {
             line=gameObject.AddComponent<LineRenderer>();
@@ -22,15 +24,19 @@ namespace JustOneMorePeel
             precisionMaterial.SetColor("_BaseColor",new Color(.58f,.88f,.74f));
             steamMaterial=new Material(material);
             steamMaterial.SetColor("_BaseColor",new Color(.24f,.79f,1f));
+            cornerMaterial=new Material(material);
+            cornerMaterial.SetColor("_BaseColor",new Color(.97f,.51f,.12f));
             line.useWorldSpace=true;line.loop=true;line.positionCount=4;
             line.numCornerVertices=3;line.numCapVertices=2;
             line.shadowCastingMode=ShadowCastingMode.Off;line.receiveShadows=false;line.enabled=false;
             lines.Add(line);
         }
         public void SetTarget(PeelPosterStack stack)
-        { targets.Clear();if(stack)targets.Add(stack);RefreshLines(); }
-        public void SetTargets(List<PeelPosterStack> stacks, bool showPrecision=false, bool steam=false)
-        { targets.Clear();targets.AddRange(stacks);RefreshLines(showPrecision,steam); }
+        { corner=default;targets.Clear();if(stack)targets.Add(stack);RefreshLines(); }
+        public void SetTargets(List<PeelPosterStack> stacks,bool showPrecision=false,bool steam=false)
+            => SetTargets(stacks,showPrecision,steam,default);
+        internal void SetTargets(List<PeelPosterStack> stacks,bool showPrecision,bool steam,PeelCornerGrip grip)
+        { corner=grip;targets.Clear();targets.AddRange(stacks);RefreshLines(showPrecision,steam); }
         void RefreshLines(bool showPrecision=false, bool steam=false)
         {
             Selected=targets.Count>0?targets[0]:null;
@@ -47,6 +53,7 @@ namespace JustOneMorePeel
                 current.enabled=i<targets.Count && targets[i] && targets[i].RemainingPosters>0;
                 if(!current.enabled)continue;
                 var outlineMaterial=steam ? steamMaterial : material;
+                if(!steam && corner.Strip && targets[i]==corner.Strip.Stack)outlineMaterial=cornerMaterial;
                 if(showPrecision && targets[i].PrecisionWork)outlineMaterial=precisionMaterial;
                 if(current.sharedMaterial!=outlineMaterial)current.sharedMaterial=outlineMaterial;
                 current.widthMultiplier=steam ? SteamOutlineWidth : OutlineWidth;
@@ -58,22 +65,46 @@ namespace JustOneMorePeel
         {
             for(int i=0;i<targets.Count;i++)
             {
-            var selected=targets[i];var current=lines[i];
-            if(!selected || selected.RemainingPosters==0){current.enabled=false;continue;}
-            var strip=selected.CurrentStrips[0];float w=strip.width*2,h=strip.height*.5f;
-            float x=strip.transform.localPosition.x+strip.width*1.5f;
-            float z=strip.transform.localPosition.z-.003f;
-            corners[0]=selected.transform.TransformPoint(new Vector3(x-w,-h,z));
-            corners[1]=selected.transform.TransformPoint(new Vector3(x-w,h,z));
-            corners[2]=selected.transform.TransformPoint(new Vector3(x+w,h,z));
-            corners[3]=selected.transform.TransformPoint(new Vector3(x+w,-h,z));current.SetPositions(corners);
+                var selected=targets[i];var current=lines[i];
+                if(!selected || selected.RemainingPosters==0){current.enabled=false;continue;}
+                if(corner.Strip && selected==corner.Strip.Stack)
+                {
+                    DrawCorner(current);
+                    continue;
+                }
+                if(current.positionCount!=corners.Length)current.positionCount=corners.Length;
+                var strip=selected.CurrentStrips[0];float w=strip.width*2,h=strip.height*.5f;
+                float x=strip.transform.localPosition.x+strip.width*1.5f;
+                float z=strip.transform.localPosition.z-.003f;
+                corners[0]=selected.transform.TransformPoint(new Vector3(x-w,-h,z));
+                corners[1]=selected.transform.TransformPoint(new Vector3(x-w,h,z));
+                corners[2]=selected.transform.TransformPoint(new Vector3(x+w,h,z));
+                corners[3]=selected.transform.TransformPoint(new Vector3(x+w,-h,z));current.SetPositions(corners);
             }
+        }
+        void DrawCorner(LineRenderer current)
+        {
+            var area=corner.Region;
+            var strip=corner.Strip;
+            var offset=strip.transform.forward*-.005f;
+            // Sample each edge so the line follows the bend instead of cutting through it.
+            for(int i=0;i<4;i++)
+            {
+                float u=i*.25f;
+                edgePoints[i]=strip.SurfacePoint(new Vector2(area.xMin,area.yMin+area.height*u))+offset;
+                edgePoints[i+4]=strip.SurfacePoint(new Vector2(area.xMin+area.width*u,area.yMax))+offset;
+                edgePoints[i+8]=strip.SurfacePoint(new Vector2(area.xMax,area.yMax-area.height*u))+offset;
+                edgePoints[i+12]=strip.SurfacePoint(new Vector2(area.xMax-area.width*u,area.yMin))+offset;
+            }
+            if(current.positionCount!=edgePoints.Length)current.positionCount=edgePoints.Length;
+            current.SetPositions(edgePoints);
         }
         void OnDestroy()
         {
             if(material)Destroy(material);
             if(precisionMaterial)Destroy(precisionMaterial);
             if(steamMaterial)Destroy(steamMaterial);
+            if(cornerMaterial)Destroy(cornerMaterial);
         }
     }
 }

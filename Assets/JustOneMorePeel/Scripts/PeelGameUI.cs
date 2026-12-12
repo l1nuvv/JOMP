@@ -810,6 +810,13 @@ namespace JustOneMorePeel
             }
 
             if(AwaitingRelease && !bundleFull)return T(PeelText.ReleaseGrip);
+            if(!bundleFull && !IsPeeling && interaction.MissedCorner)
+            {
+                var strips=interaction.MissedCorner.CurrentStrips;
+                if(strips[3].IsExposed)
+                    return ru ? "Поддень верхний угол. Загиб виден справа от стойки" : "Aim at a top corner. The curl is right of the rail";
+                return ru ? "Поддень верхний угол" : "Aim at a top corner";
+            }
             string hint=bundleFull ? "" : TargetHint();
             if(hint.Length>0)
                 return door && routePrototype.IsOptionalCourtyardNotice(target.Stack)

@@ -24,6 +24,11 @@ namespace JustOneMorePeel
         MeshRenderer paperRenderer;
         internal MeshRenderer PaperRenderer => paperRenderer;
         BoxCollider paperCollider;
+        MeshCollider edgeCollider;
+        Mesh pickingMesh;
+        PeelFoldedCorner fold;
+        internal bool HasFold => fold!=null && !covering;
+        internal float RollRadius { get; private set; }
         const int rows=24;
         bool pulling;
         bool liftFromBottom;
@@ -58,17 +63,51 @@ namespace JustOneMorePeel
         {
             if(!IsExposed)return;
             liftFromBottom=fromBottom;
+            // While held we trace to the moving tool contact. Only cook a new
+            // picking surface when the player lets go, not on every pull.
+            if(edgeCollider)edgeCollider.sharedMesh=null;
             pulling=true;enabled=true;
         }
-        public void End() { pulling=false;enabled=false; }
+        public void End()
+        {
+            pulling=false;enabled=false;
+            if(edgeCollider && !IsRemoved)SyncPickingSurface();
+        }
         public void ResetForPoster(PeelGame owner,float w,float h,Vector3 localPosition,Material material,bool visible)
         {
             if(mesh==null)Prepare();
             game=owner;width=w;height=h;progress=0;SoundSample=0;IsRemoved=!visible;pulling=false;liftFromBottom=false;enabled=false;
             transform.localPosition=localPosition;
             paperCollider.center=Vector3.zero;
-            paperCollider.size=new Vector3(width,height,.00002f);paperCollider.enabled=visible;
+            paperCollider.size=new Vector3(width,height,.00002f);
+            bool prepareCorners=visible && !covering && Stack && Stack.GripTopCorners && !edgeCollider;
+            if(prepareCorners && BufferIndex==3)fold=new PeelFoldedCorner(mesh,rows,uvLeft,uvRight);
             paperRenderer.sharedMaterial=material;paperRenderer.enabled=visible;Deform();
+            // AddComponent initially cooks the MeshFilter, so populate the fold first.
+            if(prepareCorners)PrepareCornerPicking();
+            SyncPickingSurface();
+        }
+        void PrepareCornerPicking()
+        {
+            edgeCollider=gameObject.AddComponent<MeshCollider>();
+            edgeCollider.sharedMesh=null;
+            // The print is double-sided. Keep both windings so rays hit the
+            // outside of a roll, without changing global backface queries.
+            edgeCollider.cookingOptions=MeshColliderCookingOptions.None;
+            var face=mesh.triangles;
+            var both=new int[face.Length*2];
+            for(int i=0;i<face.Length;i++)both[i]=both[both.Length-1-i]=face[i];
+            pickingMesh=new Mesh {name="Double-sided paper grip"};
+            pickingMesh.vertices=mesh.vertices;pickingMesh.uv=mesh.uv;pickingMesh.triangles=both;
+        }
+        void SyncPickingSurface()
+        {
+            paperCollider.enabled=!IsRemoved && (!edgeCollider || covering);
+            if(!edgeCollider)return;
+            edgeCollider.sharedMesh=null;
+            if(IsRemoved || covering)return;
+            pickingMesh.vertices=fold!=null ? fold.Points : vertices;
+            edgeCollider.sharedMesh=pickingMesh;
         }
         public void CopyMeshTo(Mesh destination)
         {
@@ -77,8 +116,8 @@ namespace JustOneMorePeel
         }
         internal Vector3 SurfacePoint(Vector2 restPoint)
         {
-            // The two vertices of each row share the same curl. Sample the rendered sheet.
             float row = Mathf.Clamp01(.5f - restPoint.y / height) * rows;
+            if(HasFold)return transform.TransformPoint(fold.Sample(restPoint.x/width+.5f,row));
             int top = Mathf.Min(Mathf.FloorToInt(row), rows - 1);
             Vector3 point = Vector3.Lerp(vertices[2 * top], vertices[2 * (top + 1)], row - top);
             point.x = Mathf.Clamp(restPoint.x, -width * .5f, width * .5f);
@@ -104,7 +143,9 @@ namespace JustOneMorePeel
         internal void RestoreProgress(float value, bool removed)
         {
             progress=value;IsRemoved=removed;pulling=false;enabled=false;
-            paperCollider.enabled=!removed;paperRenderer.enabled=!removed;Deform();
+            paperRenderer.enabled=!removed;
+            Deform();
+            SyncPickingSurface();
         }
         void Deform()
         {
@@ -120,6 +161,7 @@ namespace JustOneMorePeel
             // Keep the first lift soft and build tension as the last of the glue gives.
             radius *= 1f - .22f * progress * progress;
             radius*=1f+.025f*Mathf.Sin(Time.time*8f);
+            RollRadius=radius;
             float previousLoose=0f, offset=0f, depth=0f;
             for(int row=0;row<=rows;row++)
             {
@@ -142,7 +184,9 @@ namespace JustOneMorePeel
                     vertices[i*2+s]=new Vector3(x,y,depth);
                 }
             }
-            mesh.vertices=vertices;mesh.RecalculateNormals();mesh.RecalculateBounds();
+            if(fold!=null)fold.Deform(mesh,vertices,width,height,HasFold ? progress : 1f);
+            else mesh.vertices=vertices;
+            mesh.RecalculateNormals();mesh.RecalculateBounds();
         }
         internal void DetachFromSheet() => Detach(true);
         void Detach(bool partOfSheet)
@@ -150,6 +194,7 @@ namespace JustOneMorePeel
             if(IsRemoved) return;
             IsRemoved=true;pulling=false;enabled=false;
             paperCollider.enabled=false;
+            if(edgeCollider)edgeCollider.sharedMesh=null;
             if(game)game.RecordStripDetached(partOfSheet);
             paperRenderer.enabled=false;
             if(Stack)Stack.RecordRemoval(BufferIndex);
@@ -161,6 +206,10 @@ namespace JustOneMorePeel
             // after gameplay Update, regardless of component execution order.
             if(pulling && lastDeformFrame!=Time.frameCount) Deform();
         }
-        void OnDestroy() { if(mesh) Destroy(mesh); }
+        void OnDestroy()
+        {
+            if(mesh)Destroy(mesh);
+            if(pickingMesh)Destroy(pickingMesh);
+        }
     }
 }
