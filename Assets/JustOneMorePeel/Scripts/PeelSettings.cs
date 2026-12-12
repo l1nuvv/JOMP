@@ -31,6 +31,8 @@ namespace JustOneMorePeel
         [SerializeField] private Material[] englishPapers;
         [SerializeField] private bool[] opaquePapers;
         [SerializeField] private float[] paperAspects;
+        [SerializeField] private Material foldedPaperEdge;
+        internal Material FoldedPaperEdge => foldedPaperEdge;
         [SerializeField] private TextMesh wallWriting;
         public PeelLanguage Language { get; private set; }
         public float SoundVolume { get; private set; }

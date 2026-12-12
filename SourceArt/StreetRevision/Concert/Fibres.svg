@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="64" viewBox="0 0 1024 64">
+  <title>Cross section of the folded stock and loose threads</title>
+  <defs>
+    <linearGradient id="pulp" x2="0" y2="1">
+      <stop stop-color="#fff6d8"/><stop offset=".38" stop-color="#e4b475"/>
+      <stop offset=".6" stop-color="#805136"/><stop offset=".78" stop-color="#efd195"/><stop offset="1" stop-color="#966246"/>
+    </linearGradient>
+    <g id="nap">
+      <path d="M0 47V39L24 40L49 28L41 38L87 36L98 29L96 36L105 34L108 17L113 36L151 39L163 32L171 38L203 35L208 28L208 34L238 36L254 40L256 39V48Z" fill="#f9dfac"/>
+      <path d="M4 40L35 34L87 39M45 43L61 25L82 23M96 38L105 23L120 20M134 39L158 31L176 10M151 35L196 31L201 24M209 39L237 22L243 11" stroke="#fff7dc" fill="none" stroke-width="4"/>
+      <path d="M7 35L23 21L38 22M103 40L141 35M158 35L171 31L182 18M195 35L241 32" fill="none" stroke="#c18349" stroke-width="2"/>
+    </g>
+  </defs>
+  <use xlink:href="#nap"/><use xlink:href="#nap" transform="translate(512 12) scale(-1 .75)"/>
+  <use xlink:href="#nap" transform="translate(512 -8) scale(1 1.2)"/><use xlink:href="#nap" transform="translate(1024 4) scale(-1 .94)"/>
+  <path d="M365 40L390 29L419 32L434 40ZM503 39L524 24L546 29L571 40ZM553 39L589 18L604 23L599 32L625 39ZM641 42L665 24L691 30L703 38ZM731 41L749 28L774 29L784 36Z" fill="#ebbd81"/>
+  <path d="M367 40L397 27L425 29M481 40L517 31L524 18L557 12M561 35L582 28L601 8L624 6M636 39L665 32L691 16L712 20M716 34L736 22L764 21" fill="none" stroke="#fff9e4" stroke-width="6"/>
+  <path d="M0 43H1024V64H0Z" fill="url(#pulp)"/>
+  <path d="M0 46L94 49L133 45L234 46L309 49L388 47L511 48L619 44L685 47L811 46L945 48L1024 45" fill="none" stroke="#fff5d0" stroke-width="3"/>
+</svg>

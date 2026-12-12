@@ -39,13 +39,13 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: af66f8ab380ba8e44b30a9affc9feaa1, type: 3}
-        m_Scale: {x: -0.2075, y: 0.415}
-        m_Offset: {x: 0.385625, y: 0.375}
+        m_Texture: {fileID: 2800000, guid: 3129e98e2d27e054a83b58191d01468c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: af66f8ab380ba8e44b30a9affc9feaa1, type: 3}
-        m_Scale: {x: -0.2075, y: 0.415}
-        m_Offset: {x: 0.385625, y: 0.375}
+        m_Texture: {fileID: 2800000, guid: 3129e98e2d27e054a83b58191d01468c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _AddPrecomputedVelocity: 0
@@ -65,7 +65,7 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.96, b: 0.87, a: 1}
-    - _Color: {r: 1, g: 0.96, b: 0.87, a: 1}
+    - _BaseColor: {r: 1, g: 0.98, b: 0.94, a: 1}
+    - _Color: {r: 1, g: 0.97999996, b: 0.94, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

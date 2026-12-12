@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="1024" viewBox="0 0 768 1024">
+  <title>Broken brush strokes of dried paste and scraps of backing paper</title>
+  <defs>
+    <filter id="brush" x="-8%" y="-6%" width="116%" height="112%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".09 .055" numOctaves="4" seed="23" result="tooth"/>
+      <feDisplacementMap in="SourceGraphic" in2="tooth" xChannelSelector="R" yChannelSelector="G" scale="15"/>
+    </filter>
+  </defs>
+  <g filter="url(#brush)">
+    <g fill="#cd8840" opacity=".55">
+      <path d="M9 109L8 13L219 10L364 18L125 19L47 26L26 20L19 105L15 154Z"/>
+      <path d="M397 12L757 7L757 265L746 249L741 112L722 76L701 49L740 57L740 24L651 24L634 19L596 25Z"/>
+      <path d="M757 315L757 492L746 424L742 391ZM755 671L756 1009L599 1014L504 1008L736 996L744 891Z"/>
+      <path d="M7 292L21 402L14 656L20 809L7 814ZM10 904L16 865L23 986L205 1007L7 1014Z"/>
+    </g>
+    <g fill="none" stroke="#f9db96" stroke-width="4" opacity=".77">
+      <path d="M28 103L18 21L165 16M439 14L754 13L747 26L751 182M743 9L745 67L731 38L661 33M748 108L752 217M752 265L749 337M749 810L745 939M18 302L15 612M213 1008L340 1014M447 1009L558 1009"/>
+    </g>
+    <g fill="#f5dfad">
+      <path d="M752 12L753 114L747 106L740 73L732 68L728 49L716 44L715 37L697 31L690 21L645 20L632 15L707 12Z"/>
+      <path d="M724 64L713 43L703 41L707 53ZM750 201L754 246L742 225L746 219L737 193ZM720 21L704 28L722 38ZM655 28L669 24L685 33ZM749 367L752 427L741 421L742 382Z"/>
+      <path d="M10 1009L14 956L22 986L49 994L64 1011ZM753 973L753 1009L683 1014L695 1007L731 1001L743 989Z"/>
+    </g>
+    <path fill="#9c6132" opacity=".82" d="M747 63L708 28L725 33L744 55ZM756 112L750 149L751 74ZM754 474L743 441L752 451ZM10 305L8 385L16 346Z"/>
+  </g>
+</svg>

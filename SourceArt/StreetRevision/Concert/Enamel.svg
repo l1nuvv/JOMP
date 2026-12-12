@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="2048" viewBox="0 0 256 2048">
+  <title>Sun-bleached enamel and slotted fixings</title>
+  <defs>
+    <linearGradient id="paint" x2="1" y2=".03">
+      <stop stop-color="#1b3b43"/><stop offset=".05" stop-color="#5a847b"/>
+      <stop offset=".2" stop-color="#476c68"/><stop offset=".8" stop-color="#426464"/>
+      <stop offset=".94" stop-color="#38575a"/><stop offset=".98" stop-color="#8e9b80"/><stop offset="1" stop-color="#273737"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".25" y2="1">
+      <stop stop-color="#fde3a2"/><stop offset=".45" stop-color="#bf9d69"/><stop offset=".95" stop-color="#826b4c"/><stop offset="1" stop-color="#f6cf7d"/>
+    </linearGradient>
+    <g id="bolt">
+      <path d="M-17 -7L-10 -19L1 -17L14 -18L15 -12L22 1L16 20L9 17L7 31L5 21L-9 24L-14 11L-21 10Z" fill="#9c8057"/>
+      <circle r="17" cy="3" fill="#1e3437"/><circle r="16" fill="#677672"/>
+      <circle r="14" fill="#312c26"/><circle r="12" fill="url(#brass)"/>
+      <path d="M-8 -7L8 7" stroke="#ffdb8e" stroke-width="5"/><path d="M-7 -8L9 6" stroke="#473a2b" stroke-width="4"/>
+    </g>
+    <filter id="print" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".51" numOctaves="3" seed="17"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncR type="linear" slope="2.4" intercept="-.7"/><feFuncG type="linear" slope="2.4" intercept="-.7"/><feFuncB type="linear" slope="2.4" intercept="-.7"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="128" height="2048" fill="url(#paint)"/>
+  <path fill="#abc29b" opacity=".44" d="M4 4L25 6L29 12L22 18L8 18L6 220ZM1 523L9 491L8 659L14 664L12 677L8 693L7 845L1 870ZM122 292L119 431L112 445L113 460L118 453L121 765ZM123 850L107 886L111 898L106 921L113 919L119 1143L122 940ZM0 1814L6 1640L10 1573L18 1580L12 1618L11 1689L21 1711L9 1718L6 1850Z"/>
+  <path fill="#c1a376" d="M123 198L119 210L121 295L126 283ZM4 536L0 592L8 596L10 578L7 581ZM126 784L122 772L118 828L115 815L109 832L119 842L118 874L126 871ZM120 917L116 935L122 939L124 958ZM3 1045L16 1053L11 1060L6 1058L4 1090L0 1080ZM3 1234L12 1211L9 1246L21 1241L13 1263L4 1257ZM125 1590L120 1569L117 1588L112 1585L116 1601L112 1612L119 1627L123 1736ZM124 1896L111 1934L111 1968L121 1984L120 2045H126Z"/>
+  <path d="M12 105L14 348M17 1370L15 1457M112 986L114 1127M25 629L22 697M98 1320L106 1238M96 547L117 516M31 907L63 892M77 757L92 736M10 1761L19 1739L19 1716M117 1222L115 1280" fill="none" stroke="#b4b586" stroke-width="2" opacity=".64"/>
+  <path fill="#764e35" d="M4 549L3 589L8 586ZM124 808L117 833L122 862ZM117 1598L123 1626L124 1591ZM3 1223L9 1255L2 1247Z"/>
+  <path d="M17 0V2048M111 0V2048" stroke="#203d41" stroke-width="2" opacity=".68"/>
+  <path d="M20 0V2048M114 0V2048" stroke="#a0b28d" stroke-width="2" opacity=".4"/>
+  <use xlink:href="#bolt" x="65" y="87"/><use xlink:href="#bolt" transform="translate(64 595) rotate(48)"/>
+  <use xlink:href="#bolt" transform="translate(65 966) rotate(-69)"/><use xlink:href="#bolt" transform="translate(63 1441) rotate(-32)"/>
+  <use xlink:href="#bolt" transform="translate(65 1940) rotate(40)"/>
+  <!-- The fixing heads belong only on the face. The deep return has a folded seam. -->
+  <rect x="128" width="128" height="2048" fill="#375c5b"/>
+  <path fill="#476e67" d="M132 0H151L152 579L149 903L152 1285L151 1816L148 2048H133Z"/>
+  <path d="M155 0V2048M230 0V2048" stroke="#224649" stroke-width="4"/>
+  <path d="M158 0V2048M233 0V2048" stroke="#759386" stroke-width="1"/>
+  <path fill="#99a88a" opacity=".45" d="M139 248L143 277L149 521L144 529L141 464ZM130 964L136 972L144 956L144 1014L139 1023L134 1123L131 1115ZM148 1644L149 1587L156 1571L153 1652L156 1699L151 1726ZM229 171L223 503L228 478L229 278ZM246 1910L235 2002L236 2048H251Z"/>
+  <path d="M134 124L135 96M159 838L182 807M161 844L176 821M175 1215L182 1193M224 1769L208 1813M144 632L148 610M134 1430L132 1505" stroke="#acaa87" stroke-width="1.2" fill="none"/>
+  <path d="M139 1051L143 1002L134 1012L134 1068ZM137 334L138 385L132 401L131 358ZM147 1667L153 1664L154 1622L151 1638L147 1633Z" fill="#ae8f62"/>
+  <rect width="256" height="2048" filter="url(#print)" opacity=".22"/>
+</svg>

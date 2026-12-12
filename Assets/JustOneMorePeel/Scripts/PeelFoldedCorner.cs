@@ -12,12 +12,14 @@ namespace JustOneMorePeel
         readonly Vector3[] points;
         internal Vector3[] Points => points;
         readonly int rim;
+        readonly int fringe;
 
-        internal PeelFoldedCorner(Mesh mesh,int rows,float left,float right)
+        internal PeelFoldedCorner(Mesh mesh,int rows,float left,float right,bool fibres)
         {
             this.rows=rows;
             rim=(rows+1)*Stride;
-            points=new Vector3[rim+2*(RimSegments+1)];
+            fringe=rim+2*(RimSegments+1);
+            points=new Vector3[fringe+(fibres ? 2*(RimSegments+1) : 0)];
             var uv=new Vector2[points.Length];
             var triangles=new int[(rows*Columns+RimSegments)*6];
             int next=0;
@@ -45,6 +47,32 @@ namespace JustOneMorePeel
         }
 
         static int Perimeter(int i) => i<=Columns ? i : Columns+(i-Columns)*Stride;
+
+        internal void AddFibres(Mesh mesh,int[] indices)
+        {
+            // The lower third of the texture wraps the cut. The rest lies along
+            // the tangent of the curl, with separate normals for the wisps.
+            int printCount=rows*Columns*6;
+            var edge=new int[RimSegments*12];
+            System.Array.Copy(indices,printCount,edge,0,RimSegments*6);
+            var uv=mesh.uv;
+            for(int i=0;i<=RimSegments;i++)
+            {
+                int a=fringe+2*i,b=rim+2*i;
+                float u=(float)i/RimSegments;
+                uv[b+1]=new Vector2(u,0f);
+                uv[b]=uv[a]=new Vector2(u,1f/3f);
+                uv[a+1]=new Vector2(u,1f);
+                if(i==RimSegments)break;
+                int k=(RimSegments+i)*6;
+                edge[k]=a;edge[k+1]=a+1;edge[k+2]=a+2;
+                edge[k+3]=a+1;edge[k+4]=a+3;edge[k+5]=a+2;
+            }
+            mesh.uv=uv;
+            mesh.subMeshCount=2;
+            mesh.SetTriangles(indices,0,printCount,0);
+            mesh.SetTriangles(edge,1);
+        }
 
         internal void Deform(Mesh mesh,Vector3[] roll,float width,float height,float progress)
         {
@@ -74,6 +102,13 @@ namespace JustOneMorePeel
                 var up=points[p]-points[p+Stride];
                 points[a]=points[p];
                 points[a+1]=points[p]+Vector3.Cross(across,up).normalized*Thickness;
+                if(fringe<points.Length)
+                {
+                    int f=fringe+i*2;
+                    var outward=i<Columns ? up : i>Columns ? across : up+across;
+                    points[f]=points[p];
+                    points[f+1]=points[p]+outward.normalized*.015f;
+                }
             }
             mesh.vertices=points;
         }

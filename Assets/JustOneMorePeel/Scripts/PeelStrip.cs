@@ -81,7 +81,8 @@ namespace JustOneMorePeel
             paperCollider.center=Vector3.zero;
             paperCollider.size=new Vector3(width,height,.00002f);
             bool prepareCorners=visible && !covering && Stack && Stack.GripTopCorners && !edgeCollider;
-            if(prepareCorners && BufferIndex==3)fold=new PeelFoldedCorner(mesh,rows,uvLeft,uvRight);
+            if(prepareCorners && BufferIndex==3)
+                fold=new PeelFoldedCorner(mesh,rows,uvLeft,uvRight,game.Settings.FoldedPaperEdge);
             paperRenderer.sharedMaterial=material;paperRenderer.enabled=visible;Deform();
             // AddComponent initially cooks the MeshFilter, so populate the fold first.
             if(prepareCorners)PrepareCornerPicking();
@@ -99,6 +100,12 @@ namespace JustOneMorePeel
             for(int i=0;i<face.Length;i++)both[i]=both[both.Length-1-i]=face[i];
             pickingMesh=new Mesh {name="Double-sided paper grip"};
             pickingMesh.vertices=mesh.vertices;pickingMesh.uv=mesh.uv;pickingMesh.triangles=both;
+            // Preserve the print UVs for corner picking. Loose fibres are visual only.
+            if(fold!=null && game.Settings.FoldedPaperEdge)
+            {
+                fold.AddFibres(mesh,face);
+                paperRenderer.sharedMaterials=new[]{paperRenderer.sharedMaterial,game.Settings.FoldedPaperEdge};
+            }
         }
         void SyncPickingSurface()
         {

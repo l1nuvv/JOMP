@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="160" viewBox="0 0 2048 160">
+  <title>Old varnish on a single fascia board</title>
+  <defs>
+    <linearGradient id="stain" x2="0" y2="1">
+      <stop stop-color="#493227"/><stop offset=".12" stop-color="#835138"/>
+      <stop offset=".75" stop-color="#875a3c"/><stop offset=".94" stop-color="#9d6c43"/><stop offset="1" stop-color="#58402d"/>
+    </linearGradient>
+    <filter id="print" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .31" numOctaves="3" seed="17"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncR type="linear" slope="2.4" intercept="-.7"/><feFuncG type="linear" slope="2.4" intercept="-.7"/><feFuncB type="linear" slope="2.4" intercept="-.7"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="2048" height="160" fill="url(#stain)"/>
+  <g fill="none" stroke="#462521" opacity=".6">
+    <path d="M0 21Q186 11 350 25T730 20T1675 25T2048 30M0 31L210 27M331 30Q480 35 709 28M23 123Q530 126 794 116T1170 117Q1296 129 1530 119T2050 129M562 66Q748 71 943 66T1382 62T1616 58" stroke-width="2"/>
+    <path d="M0 66Q74 73 91 61Q124 44 182 63T492 74M0 71Q54 78 104 62Q127 53 167 65Q190 76 295 78M0 94Q80 69 130 82T531 98M1487 77Q1806 93 1866 74Q1891 66 1942 85Q1964 94 2056 87M1813 94Q1863 73 1918 87T2048 96M1450 103L1862 102" stroke-width="3"/>
+  </g>
+  <path d="M0 10H866L835 13L490 14L435 11L202 19L67 14L0 18ZM2048 143L2043 135L1955 136L1936 132L1925 137L1837 138L1914 145ZM1864 87Q1904 94 1913 85L1897 80ZM623 147L753 144L842 146L937 141L882 148L867 147L855 151L802 147Z" fill="#bc8e59"/>
+  <rect width="2048" height="160" filter="url(#print)" opacity=".21"/>
+</svg>

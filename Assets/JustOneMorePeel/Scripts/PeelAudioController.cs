@@ -30,6 +30,9 @@ namespace JustOneMorePeel
         bool soundFadingOut;
         float loopGain, loopAttack, loopRelease, detachDuckGain, detachTail;
         const float DetachDuckHold=.05f, DetachDuckRecovery=.12f;
+        // PaperDetach peaks about 72 ms into the recording, before pitch adjustment.
+        const float CardPitch=1.12f;
+        internal const float CardSnapTime=.072f/CardPitch;
         PeelStrip soundStrip;
         PeelSettings Settings;
 
@@ -194,6 +197,7 @@ namespace JustOneMorePeel
         internal void BeginPeel(PeelStrip target, int toolLevel, int activeTool, bool steamUnlocked)
         {
             bool usingCard=toolLevel==0;
+            bool liftingCorner=usingCard && target.Stack && target.Stack.GripTopCorners;
             bool usingSteam=!usingCard && activeTool==1 && steamUnlocked;
             var clip=usingSteam && steamHiss ? steamHiss : rip;
             if(!audioSource || !clip)return;
@@ -201,11 +205,11 @@ namespace JustOneMorePeel
             soundStrip=target;
             loopGain=usingSteam && steamHiss ? .16f : usingCard ? .55f : .48f;
             loopAttack=usingSteam ? .065f : usingCard ? .025f : .035f;
-            loopRelease=usingSteam ? .145f : usingCard ? .075f : .10f;
-            detachDuckGain=usingSteam ? .28f : .55f;
+            loopRelease=liftingCorner ? CardSnapTime : usingSteam ? .145f : usingCard ? .075f : .10f;
+            detachDuckGain=usingSteam ? .28f : liftingCorner ? .37f : .55f;
             peelFilter.cutoffFrequency=usingSteam ? 6200f : usingCard ? 7000f : 4500f;
             soundFadingOut=false;
-            audioSource.pitch=usingCard ? 1.12f : usingSteam ? .88f : 1f;
+            audioSource.pitch=usingCard ? CardPitch : usingSteam ? .88f : 1f;
             // The steam valve can stay open as the held input moves to a new sheet.
             if(clip==steamHiss && audioSource.clip==clip && audioSource.isPlaying)return;
 

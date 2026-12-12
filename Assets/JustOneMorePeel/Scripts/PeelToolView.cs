@@ -29,7 +29,7 @@ namespace JustOneMorePeel
         float wallSteamBudget;
         float gripBlend, doorLowering;
         Vector3 contactInView;
-        bool wasWorkingWithCard;
+        bool wasWorkingWithCard, cardAtCorner;
         float cardContactStarted = float.NegativeInfinity;
         const float CardContactDuration = .09f;
         float detachTime=float.NegativeInfinity, detachStrength;
@@ -349,6 +349,7 @@ namespace JustOneMorePeel
             bool workingWithCard = working && useCard;
             if (workingWithCard && !wasWorkingWithCard)
             {
+                cardAtCorner=game.WorkingStacks.Count>0 && game.WorkingStacks[0].GripTopCorners;
                 gripBlend = 1f;
                 cardContactStarted = Time.time;
             }
@@ -373,10 +374,12 @@ namespace JustOneMorePeel
             SetHandGrip(selectedTool);
             float drawOffset=1f-Mathf.SmoothStep(0f,1f,(Time.time-toolDrawStarted)/ToolDrawDuration);
             if (useCard) drawOffset *= 1f - eased;
-            float tremble=working?Mathf.Sin(Time.time*19)*.0012f:0f;
+            bool cornerPose=useCard && cardAtCorner;
+            float tremble=working && !cornerPose ? Mathf.Sin(Time.time*19)*.0012f : 0f;
             float age=Time.time-detachTime;
-            float recoil=age<DetachRise ? Mathf.SmoothStep(0f,1f,age/DetachRise)
-                : Mathf.SmoothStep(1f,0f,(age-DetachRise)/DetachSettle);
+            float rise=cornerPose ? PeelAudioController.CardSnapTime : DetachRise;
+            float recoil=age<rise ? Mathf.SmoothStep(0f,1f,age/rise)
+                : Mathf.SmoothStep(1f,0f,(age-rise)/DetachSettle);
             recoil*=detachStrength;
             var idleRotation=useSteam
                 ? Quaternion.Euler(51f,-5f,26f)*Quaternion.AngleAxis(123f,Vector3.up)
@@ -386,14 +389,17 @@ namespace JustOneMorePeel
                 : Quaternion.Euler(useCard ? 36f : 22f,12f,24f);
             if (useCard)
             {
-                float contactRoll = Mathf.SmoothStep(20f, 0f, (Time.time - cardContactStarted) / CardContactDuration);
+                float contactRoll = Mathf.SmoothStep(cornerPose ? 0f : 20f, cornerPose ? -12f : 0f,
+                    (Time.time - cardContactStarted) / CardContactDuration);
                 pressRotation = Quaternion.AngleAxis(contactRoll, Vector3.forward) * pressRotation;
             }
             var position=rest;
             if(eased>0f && contactInView.z>.01f)
             {
                 // Register the near-camera working edge with the exact point on the curled sheet.
-                Vector3 tip=useCard ? new Vector3(-.040f,.056f,0f)
+                // Midpoint of the clipped corner on the expired pass.
+                Vector3 tip=cornerPose ? new Vector3(-.039f,.053f,0f)
+                    : useCard ? new Vector3(-.040f,.056f,0f)
                     : useSteam ? new Vector3(0f,.212f,-.015f) : new Vector3(0f,.198f,0f);
                 float depth=Mathf.Min(useCard ? .41f : useSteam ? .82f : .72f,contactInView.z-.012f);
                 var contactPose=contactInView*(depth/contactInView.z)-pressRotation*tip;
