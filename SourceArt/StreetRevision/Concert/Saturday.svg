@@ -47,6 +47,10 @@
       <path d="M-1 3L4 5V32L-1 30ZM-1 170L4 172V198L-1 201Z" fill="#ffe3a1"/>
       <path d="M4 5L12 12L21 5M3 199L12 192L21 199" fill="none" stroke="#f49948" stroke-width="3"/>
       <path d="M12 28V178" stroke="#835039" stroke-width="2"/>
+      <path d="M-1 48L4 49L12 55L21 49V84L12 89L4 83L-1 84Z" fill="#285459"/>
+      <path d="M12 55L21 49V84L12 89Z" fill="#173944"/>
+      <path d="M0 66L12 56L21 66L12 82Z" fill="none" stroke="#ffe5a1" stroke-width="4"/>
+      <path d="M8 67L12 62L16 67L12 74Z" fill="#e87840"/>
     </g>
     <g id="stud">
       <circle r="6.5" fill="#203946"/><circle cy="-1.5" r="5.4" fill="#f8d28b"/>
@@ -58,10 +62,10 @@
       <use xlink:href="#stud" y="138"/>
     </g>
     <g id="keyGroup">
-      <path d="M0 0H62V77H0Z" fill="#ffe5af"/>
-      <path d="M0 19H62M0 39H62M0 59H62M0 77H62" stroke="#604938" stroke-width="3"/>
-      <path d="M0 13H39V25H0ZM0 33H39V45H0ZM0 53H39V65H0Z" fill="#1c343f"/>
-      <path d="M4 15H34M4 35H34M4 55H34" stroke="#527172" stroke-width="2"/>
+      <path d="M0 0H79V240H0Z" fill="#ffe5af"/>
+      <path d="M0 20H79M0 40H79M0 60H79M0 80H79M0 100H79M0 120H79M0 140H79M0 160H79M0 180H79M0 200H79M0 220H79" stroke="#604938" stroke-width="3"/>
+      <path d="M0 14H50V26H0ZM0 34H50V46H0ZM0 74H50V86H0ZM0 94H50V106H0ZM0 114H50V126H0ZM0 154H50V166H0ZM0 174H50V186H0ZM0 214H50V226H0Z" fill="#1c343f"/>
+      <path d="M5 16H43M5 36H43M5 76H43M5 96H43M5 116H43M5 156H43M5 176H43M5 216H43" stroke="#527172" stroke-width="2"/>
     </g>
     <filter id="print" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency=".51" numOctaves="3" seed="17"/>
@@ -193,49 +197,61 @@
     <path d="M422 588Q693 507 916 522L971 600H396Z" fill="#253945"/>
     <path d="M475 591L639 552L554 599ZM761 538L867 573L792 563L882 600H935L893 542Z" fill="#162c39"/>
 
+    <!-- The keyboards bracket the printed notices. One fold leads from the staff
+         to the matching lozenge on the cuff, even through a single strip. -->
+    <path d="M236 438C248 353 319 310 439 291L512 275L487 460L302 554L241 521Z" fill="#7f3131"/>
+    <path d="M238 431Q252 319 493 277L460 416L291 549L232 478Z" fill="url(#red)"/>
+    <path d="M256 375Q301 322 417 304L372 326L284 358L241 411Z" fill="#fc9453"/>
+    <path d="M865 216Q988 216 1029 301L1072 407Q1060 494 982 461L948 439L936 338L909 255L856 248Z" fill="#c14632"/>
+    <path d="M927 231Q1008 236 1037 341L1050 383L1022 361L996 285Z" fill="#ea663a"/>
+    <path d="M987 365L1050 393L1007 385L1040 409L966 420Z" fill="#913730"/>
     <g transform="rotate(-8 612 413)">
-      <path d="M390 302L461 282L818 289L884 308L889 522L846 547L393 540Z" fill="#172e39"/>
-      <path d="M461 294L780 301L775 523L453 528Z" fill="#3c3132"/>
-      <g transform="translate(475 305) scale(1 1.03)">
+      <path d="M285 302L356 282L827 289L827 250L950 254L971 275L970 522L927 547L288 540Z" fill="#172e39"/>
+      <path d="M356 294L843 301L838 523L348 528Z" fill="#3c3132"/>
+      <g transform="translate(370 305) scale(1 1.03)">
         <use xlink:href="#rib"/><use xlink:href="#rib" x="21"/><use xlink:href="#rib" x="42"/>
         <use xlink:href="#rib" x="63"/><use xlink:href="#rib" x="84"/><use xlink:href="#rib" x="105"/>
         <use xlink:href="#rib" x="126"/><use xlink:href="#rib" x="147"/><use xlink:href="#rib" x="168"/>
         <use xlink:href="#rib" x="189"/><use xlink:href="#rib" x="210"/><use xlink:href="#rib" x="231"/>
-        <use xlink:href="#rib" x="252"/><use xlink:href="#rib" x="273"/>
+        <use xlink:href="#rib" x="252"/><use xlink:href="#rib" x="273"/><use xlink:href="#rib" x="294"/>
+        <use xlink:href="#rib" x="315"/><use xlink:href="#rib" x="336"/><use xlink:href="#rib" x="357"/>
+        <use xlink:href="#rib" x="378"/><use xlink:href="#rib" x="399"/><use xlink:href="#rib" x="420"/>
+        <use xlink:href="#rib" x="441"/>
       </g>
-      <path d="M373 306L392 293H467V536H393L373 514Z" fill="#27666c"/>
-      <path d="M384 315L449 306V510L383 519Z" fill="#1c484f"/>
-      <path d="M378 314L390 301H458V523H385M470 295V520" stroke="#78b3a2" stroke-width="5" fill="none"/>
-      <path d="M375 323V304L393 289H430V295L398 296Z" fill="#ffdf8d"/>
-      <use xlink:href="#bass" x="398" y="344"/><use xlink:href="#bass" x="416" y="332"/><use xlink:href="#bass" x="434" y="344"/>
-      <path d="M767 294L868 299L882 317V516L861 533H767Z" fill="#33777a"/>
-      <path d="M775 299V522H867L871 310Z" fill="#18414b"/>
-      <path d="M781 303V513M791 308V516" stroke="#efa451" stroke-width="5"/>
-      <path d="M773 333L799 375L776 419L799 462L777 509L773 496L791 462L769 419L791 375L772 345Z" fill="#f3c277"/>
-      <path d="M805 309H868V513H805Z" fill="#ffddab"/>
-      <use xlink:href="#keyGroup" x="805" y="310"/><use xlink:href="#keyGroup" x="805" y="387"/>
-      <path d="M805 482H866M805 500H866" stroke="#563931" stroke-width="3"/>
-      <path d="M805 476H845V488H805Z" fill="#1c343f"/>
-      <path d="M772 293L865 299L877 312M780 528H858" fill="none" stroke="#ffe99b" stroke-width="5"/>
+      <g transform="translate(-105 0)">
+        <path d="M373 306L392 293H467V536H393L373 514Z" fill="#27666c"/>
+        <path d="M384 315L449 306V510L383 519Z" fill="#1c484f"/>
+        <path d="M378 314L390 301H458V523H385M470 295V520" stroke="#78b3a2" stroke-width="5" fill="none"/>
+        <path d="M375 323V304L393 289H430V295L398 296Z" fill="#ffdf8d"/>
+        <use xlink:href="#bass" x="398" y="344"/><use xlink:href="#bass" x="416" y="332"/><use xlink:href="#bass" x="434" y="344"/>
+      </g>
+      <path d="M830 259L949 264L963 282V516L942 533H830Z" fill="#33777a"/>
+      <path d="M838 264V522H948L952 275Z" fill="#18414b"/>
+      <path d="M844 268V513M856 273V516" stroke="#efa451" stroke-width="5"/>
+      <path d="M836 266L862 293L836 333L862 375L839 419L862 462L840 509L836 496L854 462L832 419L854 375L829 333L853 293L836 279Z" fill="#f3c277"/>
+      <use xlink:href="#keyGroup" x="868" y="274"/>
+      <path d="M835 258L946 264L958 277M843 528H939" fill="none" stroke="#ffe99b" stroke-width="5"/>
     </g>
 
     <!-- Bass strap sits over the wrist. The fingertips wrap round the rail of buttons. -->
-    <path d="M353 386L388 374L411 383L415 444L388 474L363 471Q338 432 353 386Z" fill="#a24630"/>
-    <path d="M354 395L387 371L416 368Q429 369 425 379L401 389L418 388Q434 388 429 399L405 407L421 408Q434 411 427 421L402 427L418 429Q430 432 422 442L391 454L371 471Q344 460 340 432Z" fill="url(#skin)"/>
-    <path d="M382 395L403 388M388 415L410 406M389 433L406 426" stroke="#a94e33" stroke-width="3.5"/>
-    <path d="M354 380Q335 419 367 477L381 463Q351 421 366 374Z" fill="#1f3a43"/>
-    <path d="M348 398Q343 425 361 457" fill="none" stroke="#63746a" stroke-width="4"/>
-    <path d="M345 399Q315 424 337 458Q347 475 372 467L356 444Z" fill="#f3a94e"/>
-    <path d="M900 230Q966 233 976 321L998 405Q985 480 904 457L868 438L902 354L932 358Z" fill="#c14632"/>
-    <path d="M931 246Q962 260 966 321L976 384L951 356Z" fill="#ea663a"/>
-    <path d="M914 363L972 390L931 383L962 406L891 413Z" fill="#913730"/>
-    <path d="M921 349L867 326L836 313Q820 304 818 318L839 341L812 333Q797 329 798 342L831 360L805 356Q787 353 791 368L825 383L805 382Q791 382 798 395L838 411L879 420L903 438Z" fill="#bd5635"/>
-    <path d="M916 351L878 330L851 318Q828 302 823 315Q819 322 843 337L813 327Q793 320 797 336L834 354L808 349Q789 346 790 359L832 378L807 375Q792 373 796 385L843 405L897 427Z" fill="url(#skin)"/>
-    <path d="M843 337L859 345M834 354L854 362M831 378L852 384" fill="none" stroke="#c2613d" stroke-width="4"/>
-    <path d="M804 330L814 332M796 355L805 357M802 380L811 383" stroke="#ffdf9d" stroke-width="4"/>
-    <path d="M903 329L947 339L920 450L871 428Z" fill="#ffbf66"/>
-    <path d="M922 337L936 343L912 441L896 435Z" fill="#f7e1a1"/>
-    <path d="M914 359L924 349L929 362L918 373L922 386L910 396L916 409L904 420" fill="none" stroke="#b95737" stroke-width="4"/>
+    <g transform="translate(-104 15)">
+      <path d="M353 386L388 374L411 383L415 444L388 474L363 471Q338 432 353 386Z" fill="#a24630"/>
+      <path d="M354 395L387 371L416 368Q429 369 425 379L401 389L418 388Q434 388 429 399L405 407L421 408Q434 411 427 421L402 427L418 429Q430 432 422 442L391 454L371 471Q344 460 340 432Z" fill="url(#skin)"/>
+      <path d="M382 395L403 388M388 415L410 406M389 433L406 426" fill="none" stroke="#a94e33" stroke-width="3.5"/>
+      <path d="M354 380Q335 419 367 477L381 463Q351 421 366 374Z" fill="#1f3a43"/>
+      <path d="M348 398Q343 425 361 457" fill="none" stroke="#63746a" stroke-width="4"/>
+      <path d="M345 399Q315 424 337 458Q347 475 372 467L356 444Z" fill="#f3a94e"/>
+    </g>
+    <g transform="translate(76 5)">
+      <path d="M921 349L867 326L836 313Q820 304 818 318L839 341L812 333Q797 329 798 342L831 360L805 356Q787 353 791 368L825 383L805 382Q791 382 798 395L838 411L879 420L903 438Z" fill="#a44730"/>
+      <path d="M916 351L878 330L851 318Q828 302 823 315Q819 322 843 337L813 327Q793 320 797 336L834 354L808 349Q789 346 790 359L832 378L807 375Q792 373 796 385L843 405L897 427Z" fill="url(#skin)"/>
+      <path d="M843 337L859 345M834 354L854 362M831 378L852 384" fill="none" stroke="#b75335" stroke-width="4"/>
+      <path d="M831 315L840 320M804 330L814 332M796 355L805 357M802 380L811 383" stroke="#ffdf9d" stroke-width="4"/>
+      <path d="M903 329L948 340L920 450L871 428Z" fill="#ffbf66"/>
+      <path d="M911 333L942 342L915 444L879 430Z" fill="#21515b"/>
+      <path d="M907 347L921 344L933 359L910 372L896 355L907 347M910 372L923 390L902 403L889 384L910 372M902 403L914 422L894 433L883 415Z" fill="none" stroke="#ffe1a1" stroke-width="5"/>
+      <path d="M910 355L916 351L921 357L913 362ZM902 386L909 381L913 389L906 393ZM894 416L901 411L905 419L898 424Z" fill="#ed7440"/>
+    </g>
     <use xlink:href="#star" x="399" y="200"/>
     <use xlink:href="#star" x="315" y="277"/>
     <use xlink:href="#star" x="969" y="180"/>
