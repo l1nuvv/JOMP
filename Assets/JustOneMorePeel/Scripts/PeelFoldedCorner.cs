@@ -8,16 +8,17 @@ namespace JustOneMorePeel
     {
         internal const int Columns=8;
         const int Stride=Columns+1, RimSegments=Columns+5;
-        const float Thickness=.006f;
+        readonly float thickness;
         readonly int rows;
         readonly Vector3[] points;
         internal Vector3[] Points => points;
         readonly int rim;
         readonly int fringe;
 
-        internal PeelFoldedCorner(Mesh mesh,int rows,float left,float right,bool fibres)
+        internal PeelFoldedCorner(Mesh mesh,int rows,float left,float right,bool fibres,float thickness)
         {
             this.rows=rows;
+            this.thickness=thickness;
             rim=(rows+1)*Stride;
             fringe=rim+2*(RimSegments+1);
             points=new Vector3[fringe+(fibres ? 2*(RimSegments+1) : 0)];
@@ -73,6 +74,8 @@ namespace JustOneMorePeel
             mesh.subMeshCount=2;
             mesh.SetTriangles(indices,0,printCount,0);
             mesh.SetTriangles(edge,1);
+            // These vertices had no faces when the resting fold was first deformed.
+            mesh.RecalculateNormals();
         }
 
         internal void Deform(Mesh mesh,Vector3[] roll,float width,float height,float progress)
@@ -102,7 +105,7 @@ namespace JustOneMorePeel
                 var across=i==0 ? points[1]-points[0] : points[p]-points[p-1];
                 var up=points[p]-points[p+Stride];
                 points[a]=points[p];
-                points[a+1]=points[p]+Vector3.Cross(across,up).normalized*Thickness;
+                points[a+1]=points[p]+Vector3.Cross(across,up).normalized*thickness;
                 if(fringe<points.Length)
                 {
                     int f=fringe+i*2;

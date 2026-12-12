@@ -77,6 +77,12 @@ namespace JustOneMorePeel
             {
                 var selected=targets[i];var current=lines[i];
                 if(!selected || selected.RemainingPosters==0){current.enabled=false;continue;}
+                // A camera-facing ribbon can cut through the next sheet at grazing
+                // angles. Keep flat outlines in the pane and let rolls face the eye.
+                bool flat=selected.GlassMount && !selected.GripTopCorners &&
+                    (!cardStrip || cardStrip.Stack!=selected || cardStrip.progress==0f);
+                var alignment=flat ? LineAlignment.TransformZ : LineAlignment.View;
+                if(current.alignment!=alignment)current.alignment=alignment;
                 if(corner.Strip && selected==corner.Strip.Stack)
                 {
                     DrawCorner(current);
@@ -91,7 +97,7 @@ namespace JustOneMorePeel
                 if(current.positionCount!=corners.Length)current.positionCount=corners.Length;
                 var strip=selected.CurrentStrips[0];float w=strip.width*2,h=strip.height*.5f;
                 float x=strip.transform.localPosition.x+strip.width*1.5f;
-                float z=strip.transform.localPosition.z-.003f;
+                float z=strip.transform.localPosition.z-selected.OutlineOffset;
                 corners[0]=selected.transform.TransformPoint(new Vector3(x-w,-h,z));
                 corners[1]=selected.transform.TransformPoint(new Vector3(x-w,h,z));
                 corners[2]=selected.transform.TransformPoint(new Vector3(x+w,h,z));

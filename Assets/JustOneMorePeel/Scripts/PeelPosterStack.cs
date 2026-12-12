@@ -22,6 +22,7 @@ namespace JustOneMorePeel
         [SerializeField] private bool scatteredLayers;
         [SerializeField] private bool precisionWork;
         [SerializeField] private bool gripTopCorners;
+        [SerializeField] private bool glassMount;
         [SerializeField] private PeelStrip[] front;
         [SerializeField] private PeelStrip[] back;
         [SerializeField, HideInInspector] private string persistentId;
@@ -71,6 +72,9 @@ namespace JustOneMorePeel
         public int PosterCount => posterCount;
         public bool PrecisionWork => precisionWork;
         internal bool GripTopCorners => gripTopCorners;
+        internal bool GlassMount => glassMount;
+        // The clearance between notices on the pane is only 1.25 mm.
+        internal float OutlineOffset => glassMount ? .00055f : .003f;
         public string PersistentId => persistentId;
         public int ClearedPosters { get; private set; }
         public int RemainingPosters => posterCount-ClearedPosters;
@@ -180,12 +184,12 @@ namespace JustOneMorePeel
                 if(!flat)continue;
 
                 var toStack=transform.worldToLocalMatrix*strip.transform.localToWorldMatrix;
-                float x=strip.width*.5f,y=strip.height*.5f;
+                // Batch the same four endpoints used by the flexible surface and its cut edge.
                 int vertex=flatVertices.Count;
-                flatVertices.Add(toStack.MultiplyPoint3x4(new Vector3(-x,y,0)));
-                flatVertices.Add(toStack.MultiplyPoint3x4(new Vector3(x,y,0)));
-                flatVertices.Add(toStack.MultiplyPoint3x4(new Vector3(-x,-y,0)));
-                flatVertices.Add(toStack.MultiplyPoint3x4(new Vector3(x,-y,0)));
+                flatVertices.Add(toStack.MultiplyPoint3x4(strip.EdgePoint(0,0)));
+                flatVertices.Add(toStack.MultiplyPoint3x4(strip.EdgePoint(0,1)));
+                flatVertices.Add(toStack.MultiplyPoint3x4(strip.EdgePoint(PeelStrip.rows,0)));
+                flatVertices.Add(toStack.MultiplyPoint3x4(strip.EdgePoint(PeelStrip.rows,1)));
                 var normal=toStack.inverse.transpose.MultiplyVector(Vector3.back).normalized;
                 for(int i=0;i<4;i++)flatNormals.Add(normal);
                 flatUV.Add(new Vector2(strip.uvLeft,1));flatUV.Add(new Vector2(strip.uvRight,1));

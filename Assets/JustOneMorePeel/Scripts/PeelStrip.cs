@@ -29,7 +29,7 @@ namespace JustOneMorePeel
         PeelFoldedCorner fold;
         internal bool HasFold => fold!=null && !covering;
         internal float RollRadius { get; private set; }
-        const int rows=24;
+        internal const int rows=24;
         internal const int OutlineSize=2*(rows+1);
         internal const int FoldedOutlineSize=OutlineSize+PeelFoldedCorner.Columns-1;
         bool pulling;
@@ -85,7 +85,8 @@ namespace JustOneMorePeel
             paperCollider.center=Vector3.zero;
             paperCollider.size=new Vector3(width,height,.00002f);
             if(visible && !covering && Stack && Stack.GripTopCorners && BufferIndex==3 && fold==null)
-                fold=new PeelFoldedCorner(mesh,rows,uvLeft,uvRight,game.Settings.FoldedPaperEdge);
+                fold=new PeelFoldedCorner(mesh,rows,uvLeft,uvRight,game.Settings.FoldedPaperEdge,
+                    Stack.GlassMount ? PeelPaperEdges.Thickness : .006f);
             paperRenderer.sharedMaterial=material;paperRenderer.enabled=visible;Deform();
             SyncPickingSurface();
         }
@@ -130,6 +131,14 @@ namespace JustOneMorePeel
             return new Vector2((Mathf.InverseLerp(uvLeft,uvRight,print.x)-.5f)*width,
                 (print.y-.5f)*height);
         }
+        internal Vector3 EdgePoint(int row,int side) => HasFold
+            ? fold.Points[row*(PeelFoldedCorner.Columns+1)+side*PeelFoldedCorner.Columns]
+            : vertices[2*row+side];
+
+        internal Vector3 EndPoint(int row,int column) => HasFold
+            ? fold.Points[row*(PeelFoldedCorner.Columns+1)+column]
+            : Vector3.Lerp(vertices[2*row],vertices[2*row+1],(float)column/PeelFoldedCorner.Columns);
+
         internal void CopyOutlineTo(Vector3[] points)
         {
             // Follow both cut edges in opposite directions. The folded top also
@@ -137,7 +146,7 @@ namespace JustOneMorePeel
             var surface=HasFold ? fold.Points : vertices;
             int columns=HasFold ? PeelFoldedCorner.Columns : 1;
             var matrix=transform.localToWorldMatrix;
-            var offset=transform.forward*-.003f;
+            var offset=transform.forward*-(Stack ? Stack.OutlineOffset : .003f);
             for(int row=0;row<=rows;row++)
             {
                 int left=row*(columns+1);

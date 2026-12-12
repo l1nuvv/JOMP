@@ -1,6 +1,8 @@
 # Just One More Peel — текущая разработка
 
-**[VQ-02 · READY](development/JOMP_NEXT_TASKS.md#vq-02) · GPT-6.3 Astra · Extra High.** Можно начинать работу над посадкой бумаги на стекло и в паз рамы. На скользящем ракурсе проверить стык с клеем, торец, свет на волокнах и доступ к загибу за рейкой. Сохранить выбор через просвет.
+**[VQ-03 · READY](development/JOMP_NEXT_TASKS.md#vq-03) · GPT-6.3 Astra · Extra High.** Можно начинать. Сравнить сухой угол с участком крепкого клея, согласовать тягу, складку и шорох. Проверить отрыв на границе последнего шага.
+
+**[VQ-02 · DONE](development/JOMP_NEXT_TASKS.md#результат-vq-02) по решению Codex · 12 декабря 2026.** В `PavilionConcert` стекло село в [паз под уплотнитель](development/captures/VQ-02/rebate.jpg). Клей и бумага лежат на одной витрине, через [прорезь](development/captures/VQ-02/slit.jpg) доступна мастерская. [Шаг вдоль рамы и четыре полосы со звуком](development/captures/VQ-02/section.mp4). Ручная приёмка открыта.
 
 **[VQ-01 · DONE](development/JOMP_NEXT_TASKS.md#vq-01) по решению Codex · 12 декабря 2026.** На 60% «Чая» карта берёт [видимый край мастерской](development/captures/VQ-01/gap-after.jpg) или [виток самой записки](development/captures/VQ-01/roll.jpg). В Play Mode проверены виртуальная ЛКМ, «Продолжить», шпатель, пар на помосте и оба слоя двери MainRoute. [Проход от входа к витрине](development/captures/VQ-01/grip.mp4). Ручная приёмка открыта.
 
