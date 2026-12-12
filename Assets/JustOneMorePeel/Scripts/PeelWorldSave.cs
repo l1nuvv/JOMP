@@ -38,6 +38,8 @@ namespace JustOneMorePeel
         public const string PavilionConcertScene = "pavilion-concert";
         const string ConcertHandle = "concert.service.handle";
         const string ConcertUpper = "concert.service.upper";
+        const string ConcertLeft = "concert.service.platform.left";
+        const string ConcertRight = "concert.service.platform.right";
         const string ConcertReverse = "concert.service.reverse";
         public const string PavilionHubScene = "pavilion-hub";
         public const string LegacyRouteScene = "Assets/JustOneMorePeel/Scenes/ThreeAreaPrototype.unity";
@@ -94,7 +96,7 @@ namespace JustOneMorePeel
                 if(scene==PavilionConcertScene)
                 {
                     if(item.id==ConcertHandle && save.firstDoorOpen && item.cleared!=stack.PosterCount)return false;
-                    if(!save.firstDoorOpen && (item.id==ConcertUpper || item.id==ConcertReverse) &&
+                    if(!save.firstDoorOpen && (item.id is ConcertUpper or ConcertLeft or ConcertRight or ConcertReverse) &&
                         (item.cleared!=0 || Array.Exists(item.strips,p=>p>0)))return false;
                 }
                 if(carriesPaper)
@@ -105,10 +107,14 @@ namespace JustOneMorePeel
             }
             if(carriesPaper && (seen.Count!=index.Count || save.paper.value>removed*PeelProgressionController.StripValue))return false;
             int missing=index.Count-seen.Count;
-            // PLAY-101/102 had no passage. Only the complete set of new IDs may be absent.
-            if(scene==PavilionConcertScene && missing==3 && !save.firstDoorOpen &&
-                index.ContainsKey(ConcertHandle) && index.ContainsKey(ConcertUpper) && index.ContainsKey(ConcertReverse) &&
-                !seen.Contains(ConcertHandle) && !seen.Contains(ConcertUpper) && !seen.Contains(ConcertReverse))missing=0;
+            // PLAY-103 had only the centre stack. PLAY-101/102 had no passage at all.
+            if(scene==PavilionConcertScene && index.ContainsKey(ConcertLeft) && index.ContainsKey(ConcertRight) &&
+                !seen.Contains(ConcertLeft) && !seen.Contains(ConcertRight))
+            {
+                missing-=2;
+                if(!save.firstDoorOpen && index.ContainsKey(ConcertHandle) && index.ContainsKey(ConcertUpper) && index.ContainsKey(ConcertReverse) &&
+                    !seen.Contains(ConcertHandle) && !seen.Contains(ConcertUpper) && !seen.Contains(ConcertReverse))missing-=3;
+            }
             if(scene==MainRouteScene && missing>0)
             {
                 // Older shifts may lack the west audit board and the later pair by the courtyard cart.

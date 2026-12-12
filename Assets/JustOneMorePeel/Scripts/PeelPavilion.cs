@@ -17,7 +17,7 @@ namespace JustOneMorePeel
         [SerializeField] private Transform doorHinge;
         [SerializeField] private Transform returnShutter;
         [SerializeField] private PeelPosterStack handleNotice;
-        [SerializeField] private PeelPosterStack upperNotices;
+        [SerializeField] private PeelPosterStack[] platformNotices;
         [SerializeField] private PeelPosterStack reverseNotices;
 
         const float DoorReach = 2.5f;
@@ -81,7 +81,9 @@ namespace JustOneMorePeel
         {
             if (concertShift)
             {
-                int upper = upperNotices.RemainingPosters, reverse = reverseNotices.RemainingPosters;
+                int upper = 0;
+                foreach (var stack in platformNotices) upper += stack.RemainingPosters;
+                int reverse = reverseNotices.RemainingPosters;
                 if (!DoorOpen && handleNotice.RemainingPosters == 0)
                     return ru ? "Открой дверь справа" : "Open the door on the right";
                 bool inside = eye.z > doorHinge.position.z;
