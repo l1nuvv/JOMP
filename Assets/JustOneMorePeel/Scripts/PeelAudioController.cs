@@ -219,6 +219,16 @@ namespace JustOneMorePeel
             audioSource.Play();
         }
 
+        internal void SetTension(float tension,bool card)
+        {
+            // Thin, rising rustle while the paste holds. Ease back into the same
+            // loop on release so only PlayDetach can produce a separate accent.
+            audioSource.pitch=(card ? CardPitch : 1f)*(1f+.23f*tension);
+            peelFilter.cutoffFrequency=Mathf.Lerp(card ? 7000f : 4500f,11500f,tension);
+            loopGain=(card ? .55f : .48f)*(1f+.32f*tension);
+            ApplyPeelVolume();
+        }
+
         internal void PlayDetach(int detached, bool completedSheet)
         {
             if(detached<=0 || !detachClip || Settings.SoundVolume<=0f)return;

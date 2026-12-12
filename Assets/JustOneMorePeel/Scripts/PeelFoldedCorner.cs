@@ -2,8 +2,7 @@ using UnityEngine;
 
 namespace JustOneMorePeel
 {
-    // Subdivide just the strip with the turned-up corner. The ordinary two-column
-    // strip still supplies the roll and the UVs used by the falling scrap.
+    // Subdivide just the strip with the turned-up corner.
     internal sealed class PeelFoldedCorner
     {
         internal const int Columns=8;
@@ -78,7 +77,7 @@ namespace JustOneMorePeel
             mesh.RecalculateNormals();
         }
 
-        internal void Deform(Mesh mesh,Vector3[] roll,float width,float height,float progress)
+        internal void Deform(Mesh mesh,Vector3[] roll,float width,float height,float progress,PeelRoll? crease=null)
         {
             // Wrap the corner around a diagonal cylinder, preserving print length.
             float length=Mathf.Min(.16f,width*.68f);
@@ -90,7 +89,9 @@ namespace JustOneMorePeel
                 float u=(float)x/Columns;
                 var p=Vector3.Lerp(roll[2*y],roll[2*y+1],u);
                 float d=length-((1f-u)*width+height*y/rows)*.707107f;
-                if(d>0f && bend>0f)
+                if(crease.HasValue && progress<.21f)
+                    p=crease.Value.Point((u-.5f)*width,height*.5f-height*y/rows);
+                else if(d>0f && bend>0f)
                 {
                     float angle=d/radius;
                     float inset=(d-radius*Mathf.Sin(angle))*.707107f*bend;

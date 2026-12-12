@@ -19,10 +19,10 @@ namespace JustOneMorePeel
         Vector3[] vertices;
         Vector2[] uv;
         int[] triangles;
-        static readonly Vector3[] wholeVertices=new Vector3[(rows+1)*2];
-        static readonly Vector2[] wholeUv=new Vector2[(rows+1)*2];
         MeshRenderer paperRenderer;
         internal MeshRenderer PaperRenderer => paperRenderer;
+        internal Mesh PaperMesh => mesh;
+        internal Vector3[] PaperPoints => fold!=null ? fold.Points : vertices;
         BoxCollider paperCollider;
         MeshCollider edgeCollider;
         Mesh pickingMesh;
@@ -33,8 +33,9 @@ namespace JustOneMorePeel
         internal const int OutlineSize=2*(rows+1);
         internal const int FoldedOutlineSize=OutlineSize+PeelFoldedCorner.Columns-1;
         bool pulling;
-        bool liftFromBottom;
-        internal float SeamY => (liftFromBottom ? progress-.5f : .5f-progress)*height;
+        internal bool LiftFromBottom { get; private set; }
+        internal float Tension { get; private set; }
+        internal float SeamY => (LiftFromBottom ? progress-.5f : .5f-progress)*height;
         int lastDeformFrame=-1;
         static readonly ProfilerMarker DeformMarker=new ProfilerMarker("Poster.Deform");
         public void Prepare()
@@ -66,7 +67,7 @@ namespace JustOneMorePeel
         {
             if(!IsExposed)return;
             // Changing tools must not flip a partly rolled strip to the opposite end.
-            if(progress==0f)liftFromBottom=fromBottom;
+            if(progress==0f)LiftFromBottom=fromBottom;
             // The grip owns this strip until release. Keep only obstructions in the ray.
             paperCollider.enabled=false;
             if(edgeCollider)edgeCollider.sharedMesh=null;
@@ -80,7 +81,7 @@ namespace JustOneMorePeel
         public void ResetForPoster(PeelGame owner,float w,float h,Vector3 localPosition,Material material,bool visible)
         {
             if(mesh==null)Prepare();
-            game=owner;width=w;height=h;progress=0;SoundSample=0;IsRemoved=!visible;pulling=false;liftFromBottom=false;enabled=false;
+            game=owner;width=w;height=h;progress=0;SoundSample=0;IsRemoved=!visible;pulling=false;LiftFromBottom=false;enabled=false;
             transform.localPosition=localPosition;
             paperCollider.center=Vector3.zero;
             paperCollider.size=new Vector3(width,height,.00002f);
@@ -156,26 +157,31 @@ namespace JustOneMorePeel
             for(int i=1;i<columns;i++)
                 points[OutlineSize-1+i]=matrix.MultiplyPoint3x4(surface[columns-i])+offset;
         }
-        public void CopyMeshTo(Mesh destination)
+        internal float RollLimit(Vector2 point)
         {
-            destination.Clear();destination.vertices=vertices;destination.uv=uv;destination.triangles=triangles;
-            destination.RecalculateNormals();destination.RecalculateBounds();
+            // If the ray already hit beyond the apex, keep that exact angle
+            // on pickup instead of snapping the tip back to a half turn.
+            float travel=(point.y-SeamY)*(LiftFromBottom ? -1f : 1f);
+            return Mathf.Max(Mathf.PI,travel/RollRadius);
+        }
+        internal Vector3 RollContact(Vector2 point,float limit)
+        {
+            // Keep the tip on the visible turn instead of following the print
+            // all the way around the back of the roll.
+            float travel=limit*RollRadius;
+            point.y=LiftFromBottom ? Mathf.Max(point.y,SeamY-travel) : Mathf.Min(point.y,SeamY+travel);
+            return SurfacePoint(point);
         }
         internal Vector3 SurfacePoint(Vector2 restPoint)
         {
             float row = Mathf.Clamp01(.5f - restPoint.y / height) * rows;
             if(HasFold)return transform.TransformPoint(fold.Sample(restPoint.x/width+.5f,row));
             int top = Mathf.Min(Mathf.FloorToInt(row), rows - 1);
-            Vector3 point = Vector3.Lerp(vertices[2 * top], vertices[2 * (top + 1)], row - top);
-            point.x = Mathf.Clamp(restPoint.x, -width * .5f, width * .5f);
-            return transform.TransformPoint(point);
-        }
-        public void CopyWholePosterTo(Mesh destination)
-        {
-            for(int i=0;i<vertices.Length;i++)
-            {wholeVertices[i]=new Vector3(vertices[i].x*4,vertices[i].y,vertices[i].z);wholeUv[i]=new Vector2(i%2,uv[i].y);}
-            destination.Clear();destination.vertices=wholeVertices;destination.uv=wholeUv;destination.triangles=triangles;
-            destination.RecalculateNormals();destination.RecalculateBounds();
+            int a=2*top;
+            float s=Mathf.Clamp01(restPoint.x/width+.5f),t=row-top;
+            return transform.TransformPoint(s+t<=1f
+                ? vertices[a]*(1f-s-t)+vertices[a+1]*s+vertices[a+2]*t
+                : vertices[a+3]*(s+t-1f)+vertices[a+1]*(1f-t)+vertices[a+2]*(1f-s));
         }
         public void Pull(float amount) => Pull(amount,false);
         internal void Pull(float amount,bool deferDetach)
@@ -187,8 +193,9 @@ namespace JustOneMorePeel
             if(progress>=1 && !deferDetach)Detach(false);
             if(wasFlat && Stack)Stack.RefreshFlatFront();
         }
-        internal void RestoreProgress(float value, bool removed)
+        internal void RestoreProgress(float value, bool removed, bool fromBottom)
         {
+            LiftFromBottom=fromBottom;
             progress=value;IsRemoved=removed;pulling=false;enabled=false;
             paperRenderer.enabled=!removed;
             Deform();
@@ -199,7 +206,7 @@ namespace JustOneMorePeel
             if(mesh==null) return;
             using var sample=DeformMarker.Auto();
             lastDeformFrame=Time.frameCount;
-            float direction=liftFromBottom?-1f:1f;
+            float direction=LiftFromBottom?-1f:1f;
             float looseLength=height*progress;
             float seam=height*.5f-looseLength;
             // Start at the attached seam. Each row advances by its original
@@ -207,12 +214,29 @@ namespace JustOneMorePeel
             float radius=Mathf.Max(.001f,Mathf.Min(height*.19f,.105f));
             // Keep the first lift soft and build tension as the last of the glue gives.
             radius *= 1f - .22f * progress * progress;
+            if(Stack && Stack.Adhesion!=PeelAdhesion.Ordinary && !covering)
+            {
+                Tension=PeelResistance.Tension(Stack.Adhesion,progress,LiftFromBottom);
+                RollRadius=radius*(1.10f-.30f*Tension);
+                var roll=new PeelRoll(this);
+                for(int i=0;i<=rows;i++)
+                {
+                    float y=height*.5f-height*i/rows;
+                    vertices[2*i]=roll.Point(-width*.5f,y);
+                    vertices[2*i+1]=roll.Point(width*.5f,y);
+                }
+                if(HasFold)fold.Deform(mesh,vertices,width,height,progress,roll);
+                else mesh.vertices=vertices;
+                mesh.RecalculateNormals();mesh.RecalculateBounds();
+                return;
+            }
+            Tension=0;
             radius*=1f+.025f*Mathf.Sin(Time.time*8f);
             RollRadius=radius;
             float previousLoose=0f, offset=0f, depth=0f;
             for(int row=0;row<=rows;row++)
             {
-                int i=liftFromBottom?row:rows-row;
+                int i=LiftFromBottom?row:rows-row;
                 float y=height*.5f-height*i/rows;
                 float loose=Mathf.Max(0,direction*y-seam);
                 if(loose>0f)

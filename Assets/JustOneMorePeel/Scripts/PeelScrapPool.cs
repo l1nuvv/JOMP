@@ -23,6 +23,14 @@ namespace JustOneMorePeel
         }
         readonly Scrap[] scraps=new Scrap[Capacity];
         readonly Dictionary<Material,Material> fallingMaterials=new Dictionary<Material,Material>();
+        // A folded corner can have a second submesh for its fibrous rim.
+        // Scratch space is shared across emissions, never across live scraps.
+        readonly List<Vector3> positions=new(440);
+        readonly List<Vector2> printUV=new(440);
+        readonly List<int> faces=new(1600),fibres=new(160);
+        readonly List<Vector2> stripUV=new(282);
+        readonly List<int> indices=new(1240);
+        readonly List<Material> surfaces=new(2);
         Camera view;
         CharacterController player;
         int cursor;
@@ -68,7 +76,7 @@ namespace JustOneMorePeel
                 material.SetFloat("_DstBlendAlpha",(float)BlendMode.OneMinusSrcAlpha);
                 material.SetFloat("_ZWrite",0);
                 material.SetFloat("_AlphaToMask",0);
-                material.SetFloat("_Cutoff",.01f);
+                if(!material.IsKeywordEnabled("_ALPHATEST_ON"))material.SetFloat("_Cutoff",.01f);
                 material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
                 material.SetOverrideTag("RenderType","Transparent");
@@ -77,12 +85,15 @@ namespace JustOneMorePeel
             }
             fallingMaterials.Add(source,material);return material;
         }
-        void SetMaterial(Scrap scrap,Material source)
+        void SetMaterial(Scrap scrap,Material source,Material rim)
         {
             var falling=FallingMaterial(source);
             if(source && falling && source.HasProperty("_DoorOpen") && falling.HasProperty("_DoorOpen"))
                 falling.SetFloat("_DoorOpen",source.GetFloat("_DoorOpen"));
-            scrap.renderer.sharedMaterial=falling;
+            surfaces.Clear();
+            surfaces.Add(falling);
+            if(rim)surfaces.Add(FallingMaterial(rim));
+            scrap.renderer.SetSharedMaterials(surfaces);
             scrap.color=source && source.HasProperty("_BaseColor")?source.GetColor("_BaseColor"):Color.white;
             scrap.opacity=1f;
             ApplyOpacity(scrap);
@@ -94,24 +105,77 @@ namespace JustOneMorePeel
             scrap.properties.SetColor("_BaseColor",color);
             scrap.renderer.SetPropertyBlock(scrap.properties);
         }
-        public void Emit(PeelStrip strip)
+        void AppendStrip(PeelStrip strip,Vector3 offset)
         {
-            if(scraps[cursor]==null || !scraps[cursor].go || !scraps[cursor].mesh || !scraps[cursor].renderer)EnsurePool();
-            var scrap=scraps[cursor];cursor=(cursor+1)%Capacity;
-            TotalEmissions++;
-            strip.CopyMeshTo(scrap.mesh);
-            SetMaterial(scrap,strip.GetComponent<Renderer>().sharedMaterial);
-            PlaceScrap(scrap,strip.transform.position,strip.transform.rotation,strip.transform.lossyScale);
+            var mesh=strip.PaperMesh;
+            int first=positions.Count;
+            mesh.GetUVs(0,stripUV);
+            printUV.AddRange(stripUV);
+            foreach(var point in strip.PaperPoints)positions.Add(point+offset);
+            for(int sub=0;sub<mesh.subMeshCount;sub++)
+            {
+                mesh.GetTriangles(indices,sub);
+                var destination=sub==0 ? faces : fibres;
+                foreach(int i in indices)destination.Add(first+i);
+            }
         }
-        public void EmitPoster(PeelPosterStack stack)
+
+        void CopyPoster(PeelStrip[] strips)
+        {
+            var left=strips[0];
+            var right=strips[strips.Length-1];
+            foreach(var part in strips)
+            {
+                if(part.LiftFromBottom==left.LiftFromBottom)continue;
+                // After changing tools some strips can leave opposite ends.
+                foreach(var piece in strips)AppendStrip(piece,piece.transform.localPosition);
+                return;
+            }
+
+            // At release the roll is straight across the sheet. Use a single
+            // span to avoid four separate highlights along the internal cuts.
+            for(int row=0;row<=PeelStrip.rows;row++)
+            {
+                float v=1f-(float)row/PeelStrip.rows;
+                positions.Add(left.EdgePoint(row,0)+left.transform.localPosition);
+                positions.Add(right.EdgePoint(row,1)+right.transform.localPosition);
+                printUV.Add(new Vector2(0,v));printUV.Add(new Vector2(1,v));
+            }
+            left.PaperMesh.GetTriangles(faces,0);
+            if(right.PaperMesh.subMeshCount<2)return;
+            int rim=(PeelStrip.rows+1)*(PeelFoldedCorner.Columns+1);
+            int shift=positions.Count-rim;
+            right.PaperMesh.GetUVs(0,stripUV);
+            for(int i=rim;i<stripUV.Count;i++)
+            {
+                positions.Add(right.PaperPoints[i]+right.transform.localPosition);
+                printUV.Add(stripUV[i]);
+            }
+            right.PaperMesh.GetTriangles(indices,1);
+            foreach(int i in indices)fibres.Add(shift+i);
+        }
+
+        public void Emit(PeelStrip strip) => Emit(strip,null);
+        public void EmitPoster(PeelPosterStack stack) => Emit(stack.CurrentStrips[0],stack);
+
+        void Emit(PeelStrip strip,PeelPosterStack whole)
         {
             if(scraps[cursor]==null || !scraps[cursor].go || !scraps[cursor].mesh || !scraps[cursor].renderer)EnsurePool();
             var scrap=scraps[cursor];cursor=(cursor+1)%Capacity;TotalEmissions++;
-            var strip=stack.CurrentStrips[0];strip.CopyWholePosterTo(scrap.mesh);
-            SetMaterial(scrap,strip.GetComponent<Renderer>().sharedMaterial);
-            float centerX=strip.transform.localPosition.x+strip.width*1.5f;
-            Vector3 position=stack.transform.TransformPoint(new Vector3(centerX,strip.transform.localPosition.y,strip.transform.localPosition.z));
-            PlaceScrap(scrap,position,stack.transform.rotation,stack.transform.lossyScale);
+            positions.Clear();printUV.Clear();faces.Clear();fibres.Clear();
+            // Only a grip that started with all four strips emits a whole sheet.
+            if(whole)CopyPoster(whole.CurrentStrips);
+            else AppendStrip(strip,Vector3.zero);
+            var mesh=scrap.mesh;
+            mesh.Clear();
+            mesh.SetVertices(positions);mesh.SetUVs(0,printUV);
+            mesh.subMeshCount=fibres.Count>0 ? 2 : 1;
+            mesh.SetTriangles(faces,0);
+            if(fibres.Count>0)mesh.SetTriangles(fibres,1);
+            mesh.RecalculateNormals();
+            SetMaterial(scrap,strip.PaperRenderer.sharedMaterial,fibres.Count>0 ? strip.game.Settings.FoldedPaperEdge : null);
+            var origin=whole ? whole.transform : strip.transform;
+            PlaceScrap(scrap,origin.position,origin.rotation,origin.lossyScale);
         }
         static void PlaceScrap(Scrap scrap,Vector3 position,Quaternion rotation,Vector3 scale)
         {

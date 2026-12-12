@@ -375,7 +375,8 @@ namespace JustOneMorePeel
             float drawOffset=1f-Mathf.SmoothStep(0f,1f,(Time.time-toolDrawStarted)/ToolDrawDuration);
             if (useCard) drawOffset *= 1f - eased;
             bool cornerPose=useCard && cardAtCorner;
-            float tremble=working && !cornerPose ? Mathf.Sin(Time.time*19)*.0012f : 0f;
+            float tension=game.PullTension;
+            float tremble=working && !cornerPose ? Mathf.Sin(Time.time*19)*.0012f*(1f-tension) : 0f;
             float age=Time.time-detachTime;
             float rise=cornerPose ? PeelAudioController.CardSnapTime : DetachRise;
             float recoil=age<rise ? Mathf.SmoothStep(0f,1f,age/rise)
@@ -393,6 +394,9 @@ namespace JustOneMorePeel
                     (Time.time - cardContactStarted) / CardContactDuration);
                 pressRotation = Quaternion.AngleAxis(contactRoll, Vector3.forward) * pressRotation;
             }
+            // Apply pressure around the registered tip, before solving for the wrist.
+            if(tension>0f)
+                pressRotation=Quaternion.Euler(-9f*tension,0,(useCard ? -13f : 9f)*tension)*pressRotation;
             var position=rest;
             if(eased>0f && contactInView.z>.01f)
             {

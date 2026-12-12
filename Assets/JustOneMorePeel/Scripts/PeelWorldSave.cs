@@ -12,6 +12,8 @@ namespace JustOneMorePeel
         public string id;
         public int cleared;
         public float[] strips;
+        // Older saves always restored the free edge at the top.
+        public int bottomMask;
         public int[] prints;
     }
 
@@ -90,6 +92,12 @@ namespace JustOneMorePeel
             {
                 if(item==null || string.IsNullOrEmpty(item.id) || !seen.Add(item.id) || !index.TryGetValue(item.id,out var stack) ||
                     item.cleared<0 || item.cleared>stack.PosterCount || !ValidStrips(item.strips,item.cleared==stack.PosterCount))return false;
+                if(item.bottomMask!=0)
+                {
+                    if((item.bottomMask & ~15)!=0 || stack.GripTopCorners)return false;
+                    for(int i=0;i<4;i++)
+                        if((item.bottomMask & (1<<i))!=0 && (item.strips[i]<=0 || item.strips[i]>=1))return false;
+                }
                 if(save.version==CurrentVersion && !ValidPrints(item.prints,stack.PosterCount,printMap))return false;
                 if(pavilion && save.lightOn && item.cleared!=stack.PosterCount)
                 {error="Pavilion light is on with paper still attached";return false;}

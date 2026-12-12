@@ -23,6 +23,7 @@ namespace JustOneMorePeel
         [SerializeField] private bool precisionWork;
         [SerializeField] private bool gripTopCorners;
         [SerializeField] private bool glassMount;
+        [SerializeField] private PeelAdhesion adhesion;
         [SerializeField] private PeelStrip[] front;
         [SerializeField] private PeelStrip[] back;
         [SerializeField, HideInInspector] private string persistentId;
@@ -73,6 +74,7 @@ namespace JustOneMorePeel
         public bool PrecisionWork => precisionWork;
         internal bool GripTopCorners => gripTopCorners;
         internal bool GlassMount => glassMount;
+        internal PeelAdhesion Adhesion => adhesion;
         // The clearance between notices on the pane is only 1.25 mm.
         internal float OutlineOffset => glassMount ? .00055f : .003f;
         public string PersistentId => persistentId;
@@ -82,14 +84,14 @@ namespace JustOneMorePeel
         public bool NeedsAdvance => removedMask==15;
         internal int[] ShiftDesigns { get; set; }
         internal int StoryPrintAt(int layer) => storyPrints!=null && layer<storyPrints.Length ? storyPrints[layer] : -1;
-        internal void RestoreProgress(int cleared, float[] progress)
+        internal void RestoreProgress(int cleared, float[] progress, int bottomMask=0)
         {
             ClearedPosters=cleared;removedMask=0;ShowBuffers();
             if(cleared>=posterCount)return;
             for(int i=0;i<4;i++)
             {
                 bool removed=progress[i]>=1f;
-                front[i].RestoreProgress(progress[i],removed);
+                front[i].RestoreProgress(progress[i],removed,(bottomMask & (1<<i))!=0);
                 if(removed)removedMask|=1<<i;
             }
             RefreshFlatFront();

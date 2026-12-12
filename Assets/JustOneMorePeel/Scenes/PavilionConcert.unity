@@ -1150,6 +1150,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 0
   glassMount: 1
+  adhesion: 0
   front:
   - {fileID: 849901706}
   - {fileID: 1309181622}
@@ -3715,6 +3716,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 0
   glassMount: 1
+  adhesion: 0
   front:
   - {fileID: 970380012}
   - {fileID: 648067802}
@@ -5236,6 +5238,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 0
   glassMount: 1
+  adhesion: 0
   front:
   - {fileID: 77803527}
   - {fileID: 630912268}
@@ -7481,6 +7484,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 1
   glassMount: 0
+  adhesion: 0
   front:
   - {fileID: 294529781}
   - {fileID: 1282548016}
@@ -11530,6 +11534,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 1
   glassMount: 0
+  adhesion: 0
   front:
   - {fileID: 388792569}
   - {fileID: 2138064272}
@@ -13590,6 +13595,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 1
   glassMount: 0
+  adhesion: 0
   front:
   - {fileID: 1921743297}
   - {fileID: 1728827290}
@@ -16111,6 +16117,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 0
   glassMount: 1
+  adhesion: 0
   front:
   - {fileID: 140225858}
   - {fileID: 330336571}
@@ -17427,6 +17434,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 0
   glassMount: 1
+  adhesion: 0
   front:
   - {fileID: 308403595}
   - {fileID: 2110701850}
@@ -19328,6 +19336,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 0
   glassMount: 1
+  adhesion: 0
   front:
   - {fileID: 1507648947}
   - {fileID: 750428024}
@@ -20653,6 +20662,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 1
   glassMount: 0
+  adhesion: 0
   front:
   - {fileID: 1048843767}
   - {fileID: 1071324229}
@@ -27363,6 +27373,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 0
   glassMount: 1
+  adhesion: 0
   front:
   - {fileID: 1410743991}
   - {fileID: 1114935933}
@@ -28021,6 +28032,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 0
   glassMount: 1
+  adhesion: 0
   front:
   - {fileID: 179468745}
   - {fileID: 1422568836}
@@ -29567,6 +29579,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 0
   glassMount: 1
+  adhesion: 2
   front:
   - {fileID: 385589238}
   - {fileID: 348885199}
@@ -32072,6 +32085,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 0
   glassMount: 1
+  adhesion: 0
   front:
   - {fileID: 350249124}
   - {fileID: 1812552187}
@@ -34321,6 +34335,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 1
   glassMount: 1
+  adhesion: 1
   front:
   - {fileID: 736976257}
   - {fileID: 1771389069}
@@ -34916,6 +34931,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 0
   glassMount: 1
+  adhesion: 0
   front:
   - {fileID: 1561167505}
   - {fileID: 870267926}
@@ -35832,6 +35848,7 @@ MonoBehaviour:
   precisionWork: 0
   gripTopCorners: 1
   glassMount: 0
+  adhesion: 0
   front:
   - {fileID: 1929615033}
   - {fileID: 741960942}

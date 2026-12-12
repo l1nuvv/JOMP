@@ -47,6 +47,7 @@ namespace JustOneMorePeel
         public bool IsPeeling => interaction.IsPeeling;
         internal System.Collections.Generic.IReadOnlyList<PeelPosterStack> WorkingStacks => interaction.WorkingStacks;
         public float GripProgress => interaction.GripProgress;
+        internal float PullTension => interaction.Tension;
         internal Vector3 ToolContactPoint => interaction.ToolContactPoint;
         public bool InDarkness => basementLight && basementLight.IsDark;
         internal bool PavilionFinished => pavilion && pavilion.IsLit;

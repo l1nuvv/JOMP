@@ -100,7 +100,11 @@ namespace JustOneMorePeel
                         var strip=stack.CurrentStrips[i];
                         if(strip.IsRemoved){item.strips[i]=1f;done++;}
                         // A fully lifted part can still be attached while the rest of its sheet catches up.
-                        else item.strips[i]=Mathf.Min(strip.progress,.9999999f);
+                        else
+                        {
+                            item.strips[i]=Mathf.Min(strip.progress,.9999999f);
+                            if(strip.progress>0 && strip.LiftFromBottom)item.bottomMask|=1<<i;
+                        }
                     }
                     if(done==4){item.cleared++;item.strips=new float[4];}
                 }
@@ -186,7 +190,7 @@ namespace JustOneMorePeel
                     var stack=index[item.id];
                     if(data.version==PeelWorldSave.CurrentVersion)
                         stack.ShiftDesigns=Array.ConvertAll(item.prints,print => printMap[print]);
-                    stack.RestoreProgress(item.cleared,item.strips);
+                    stack.RestoreProgress(item.cleared,item.strips,item.bottomMask);
                     if(basementLight)basementLight.RefreshPosterMaterials(stack);
                     savedCleared+=item.cleared;savedRemoved+=item.cleared*4;
                     foreach(float p in item.strips)if(p>=1)savedRemoved++;

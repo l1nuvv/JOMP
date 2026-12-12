@@ -1,6 +1,8 @@
 # Just One More Peel — текущая разработка
 
-**[VQ-03 · READY](development/JOMP_NEXT_TASKS.md#vq-03) · GPT-6.3 Astra · Extra High.** Можно начинать. Сравнить сухой угол с участком крепкого клея, согласовать тягу, складку и шорох. Проверить отрыв на границе последнего шага.
+**[VQ-04 · READY](development/JOMP_NEXT_TASKS.md#vq-04) · GPT-6.3 Astra · Extra High.** Можно начинать. Дать игроку выбрать первую прорезь по тому, куда уходят линии гармошки и рукава под объявлениями.
+
+**[VQ-03 · DONE](development/JOMP_NEXT_TASKS.md#результат-vq-03) по решению Codex · 12 декабря 2026.** В `PavilionConcert` сухой угол «Уроков» поддаётся сразу, на «Чае» виток стягивается у пятна клея. [Карта и шпатель со звуком](development/captures/VQ-03/after.mp4) · [Обратный порядок без звука](development/captures/VQ-03/reverse.mp4). Исправлены отрыв на последнем шаге и направление складки после загрузки. Ручная приёмка открыта.
 
 **[VQ-02 · DONE](development/JOMP_NEXT_TASKS.md#результат-vq-02) по решению Codex · 12 декабря 2026.** В `PavilionConcert` стекло село в [паз под уплотнитель](development/captures/VQ-02/rebate.jpg). Клей и бумага лежат на одной витрине, через [прорезь](development/captures/VQ-02/slit.jpg) доступна мастерская. [Шаг вдоль рамы и четыре полосы со звуком](development/captures/VQ-02/section.mp4). Ручная приёмка открыта.
 

@@ -9,6 +9,7 @@ The configured Windows entry scene at build index 0 is [MainRoute](../Assets/Jus
 ## Runtime components
 - `PeelGame` remains the scene component and public facade. It owns serialized references, economy fields, route/session timing and Unity callbacks; it wires the plain C# subsystems at startup.
 - `PeelInteractionController` owns the grip, target selection, working strips and stacks, layer advancement and release gating. `PeelAudioController` owns the loop, detach accent, fades and area-music mix.
+- `PeelResistance` maps normalized tool work to distance on a sheet. Card and scraper use the inverse on pickup, with the least lifted strip setting the pace for a shared stroke. `PeelRoll` derives the visible crease from distance and lift direction. Geometry, wrist angle and the existing rustle share the same tension signal. Steam keeps its own rate.
 - `PeelScreenController` owns the current screen, application focus and Starter Assets cursor/look synchronization. `PeelGameUI` owns IMGUI rendering, menu selection and notices; it reads live session state and invokes actions through `IPeelGameUIState`.
 - `PeelProgressionController` owns purchase and reward rules, operating on the existing economy fields by reference. `PeelSaveCoordinator` owns save inspection, validation, migration, recovery and persistence status. The facade still decides when to save and applies loaded economy and player state.
 - PeelSettings: EN/RU UI table, paired notice material sets, wall-text translation, sound/sensitivity preferences and change notification. Settings apply immediately; PlayerPrefs stores preferences only.
@@ -40,6 +41,8 @@ UI remains IMGUI prototype. `ThreeAreaPrototype` has a versioned world autosave 
 `PavilionMural` uses route key `pavilion` and file `pavilion-save-v1.json`. Stable `pavilion.bay*` stack IDs restore completed sheets and the current strip progress. The HUD derives remaining sheets from restored stack counts. In this slot `lightOn` records the final switch. Save validation requires all sheets clear when the light is on. Activating the switch checkpoints both copies through the existing save coordinator.
 
 `PavilionConcert` sets `PeelPavilion.concertShift` to select `pavilion-concert`. The original twelve prints keep their `concert.left.*` and `concert.right.*` IDs. All three pavilion scenes use `PeelGame.PavilionSaveId` for validation and the filename stem before `-save-v1.json`. The hub component takes precedence.
+
+`PeelStackSave.strips` stores physical progress. The optional `bottomMask` uses bit i for a partly lifted strip i started from below. A missing mask restores the historical top edge. Bits outside the four strips, on a top-corner-only sheet, or on an untouched or removed strip invalidate the entry. The slot version and backup policy are unchanged.
 
 Opening the service door checkpoints `firstDoorOpen`. The handle sheet must be clear. Progress on any platform stack or the reverse stack requires an open door. The objective sums the remaining sheets across `PeelPavilion.platformNotices`. The last reverse sheet raises the return shutter. `PeelPavilion.RestoreProgress` derives the shutter position from that stack and sets both colliders before the saved capsule position is checked.
 

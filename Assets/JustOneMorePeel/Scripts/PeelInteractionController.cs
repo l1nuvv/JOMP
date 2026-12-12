@@ -16,6 +16,10 @@ namespace JustOneMorePeel
         readonly List<PeelPosterStack> previewStacks=new List<PeelPosterStack>(5);
         Vector3 gripPoint;
         PeelStrip contactStrip;
+        PeelStrip leadingEdge;
+        float rollLimit;
+        double gripWork;
+        internal float Tension => IsPeeling && leadingEdge ? leadingEdge.Tension : 0f;
         PeelCornerGrip heldCorner;
         Vector2 contactOnSheet;
         bool liftingWithScraper;
@@ -25,6 +29,8 @@ namespace JustOneMorePeel
             {
                 if(!contactStrip || contactStrip.IsRemoved)return gripPoint;
                 if(heldCorner.Strip)return heldCorner.Contact(contactOnSheet);
+                if(leadingEdge && !liftingWithScraper)
+                    return contactStrip.RollContact(contactOnSheet,rollLimit);
                 return contactStrip.SurfacePoint(liftingWithScraper
                     ? new Vector2(contactOnSheet.x,contactStrip.SeamY)
                     : contactOnSheet);
@@ -145,6 +151,16 @@ namespace JustOneMorePeel
                 }
                 if(target.Stack && !workingStacks.Contains(target.Stack))workingStacks.Add(target.Stack);
                 foreach(var strip in workingStrips)strip.Begin(liftingWithScraper);
+                gripWork=target.progress;
+                if(!usingSteam && target.Stack && target.Stack.Adhesion!=PeelAdhesion.Ordinary)
+                {
+                    // The least lifted edge sets the pace for a partly peeled sheet.
+                    leadingEdge=target;
+                    foreach(var strip in workingStrips)
+                        if(strip.progress<leadingEdge.progress)leadingEdge=strip;
+                    gripWork=PeelResistance.Map(leadingEdge,leadingEdge.progress,toWork:true);
+                    rollLimit=target.RollLimit(contactOnSheet);
+                }
                 audio.BeginPeel(target,toolLevel,activeTool,steamUnlocked);
                 setLookFrozen(true);
             }
@@ -182,17 +198,29 @@ namespace JustOneMorePeel
             }
             else
             {
-                // A resumed corner may be further along than the other strips.
-                // Keep it under the scraper until the entire remainder comes off.
-                bool cornerScrape=heldCorner.Strip && toolLevel>0 && !usingSteam;
-                float fraction=cornerScrape ? Mathf.Clamp01(amount/Mathf.Max(.00001f,1f-GripCompletion)) : 0f;
+                // Accumulate work in double even on a linear card pull. Adding
+                // fifty float steps to the saved fraction used to stop at .99999964.
+                if((leadingEdge || toolLevel==0) && amount>0)
+                {
+                    gripWork=Math.Min(1,gripWork+amount);
+                    double distance=leadingEdge ? PeelResistance.Map(leadingEdge,gripWork,toWork:false) : gripWork;
+                    var edge=leadingEdge ? leadingEdge : contactStrip;
+                    amount=Mathf.Max(0,(gripWork>=1-1e-7 ? 1f : (float)distance)-edge.progress);
+                }
+                // Keep an advanced strip attached until the same scraper stroke
+                // can lift the entire remainder. Avoid rounding it up prematurely.
+                bool together=(heldCorner.Strip || leadingEdge) && toolLevel>0 && !usingSteam;
+                float fraction=together ? Mathf.Clamp01(amount/(1f-GripCompletion)) : 0f;
                 foreach(var strip in workingStrips)
                 {
                     if(strip.IsRemoved)continue;
-                    strip.Pull(cornerScrape ? (1f-strip.progress)*fraction : amount);
+                    float step=together ? (1f-strip.progress)*fraction : amount;
+                    if(together && fraction<1f)step=Mathf.Min(step,.9999999f-strip.progress);
+                    strip.Pull(step);
                     if(!strip.IsRemoved)finished=false;
                     else if(strip.Stack && strip.Stack.NeedsAdvance)completedSheet=true;
                 }
+                if(leadingEdge)audio.SetTension(leadingEdge.Tension,toolLevel==0);
             }
             int detached=removed-removedBefore;
             audio.PlayDetach(detached,completedSheet);
@@ -202,7 +230,7 @@ namespace JustOneMorePeel
                 foreach(var strip in workingStrips)strip.End();
                 if(Outline)Outline.SetTarget(null);
                 target=null;
-                workingStrips.Clear();audio.StopPeelSound();AdvanceStacks();
+                workingStrips.Clear();leadingEdge=null;audio.StopPeelSound();AdvanceStacks();
                 // The same held gesture can continue on the next layer. Return mouse look on release.
             }
         }
@@ -326,6 +354,7 @@ namespace JustOneMorePeel
         {
             ResetSteamTurn();
             heldCorner=default;
+            leadingEdge=null;
             foreach(var strip in workingStrips)if(strip)strip.End();
             workingStrips.Clear();audio?.StopPeelSound();AdvanceStacks();
         }
